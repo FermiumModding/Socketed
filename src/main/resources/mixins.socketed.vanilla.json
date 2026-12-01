@@ -8,6 +8,7 @@
   "mixins": [
     "ContainerRepairMixin",
     "EntityLivingMixin",
+    "EntityPlayerMixin",
     "EntityVillagerListEnchantedItemMixin",
     "EntityVillagerListItemMixin",
     "ItemMixin",

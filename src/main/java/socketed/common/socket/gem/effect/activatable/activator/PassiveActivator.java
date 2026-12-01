@@ -9,8 +9,8 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
-import socketed.api.common.capabilities.effectscache.CapabilityEffectsCacheHandler;
-import socketed.api.common.capabilities.effectscache.ICapabilityEffectsCache;
+import socketed.api.common.effectscache.EffectsCacheHandler;
+import socketed.api.common.effectscache.IEffectsCache;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
 import socketed.api.socket.gem.effect.activatable.condition.GenericCondition;
 
@@ -77,7 +77,7 @@ public class PassiveActivator extends GenericActivator {
 			if(event.getEntityLiving().world.isRemote) return;
 			EntityPlayer player = (EntityPlayer)event.getEntityLiving();
 			
-			ICapabilityEffectsCache cachedEffects = player.getCapability(CapabilityEffectsCacheHandler.CAP_EFFECTS_CACHE, null);
+			IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
 			if(cachedEffects == null) return;
 
 			for(ActivatableGemEffect effect : cachedEffects.getEffectsForActivator(PassiveActivator.class)) {

@@ -1,4 +1,4 @@
-package socketed.api.common.capabilities.effectscache;
+package socketed.api.common.effectscache;
 
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
@@ -11,13 +11,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class CapabilityEffectsCache implements ICapabilityEffectsCache {
+public class EffectsCache implements IEffectsCache {
     private final List<GenericGemEffect> activeEffects = new ArrayList<>();
     private final List<GenericGemEffect> activeEffectsView = Collections.unmodifiableList(this.activeEffects);
     private final Map<ISlotType, List<GenericGemEffect>> slotEffects = new HashMap<>();
     private final Map<Class<? extends GenericActivator>, List<ActivatableGemEffect>> effectsByActivator = new HashMap<>();
 
-    public CapabilityEffectsCache(){
+    public EffectsCache(){
     }
 
     @Override

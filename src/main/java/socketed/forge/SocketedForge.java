@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
-import socketed.api.common.capabilities.effectscache.CapabilityEffectsCacheHandler;
+import socketed.api.common.effectscache.EffectsCacheHandler;
 import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
 import socketed.common.command.AddSocketCommand;
 import socketed.common.compat.CompatUtil;
@@ -38,7 +38,6 @@ public class SocketedForge {
         SocketedCommon.preInit();
 
         CapabilitySocketableHandler.registerCapability();
-        CapabilityEffectsCacheHandler.registerCapability();
 
         LootFunctionManager.registerFunction(new LootFunctionSetSockets.Serializer());
         LootFunctionManager.registerFunction(new LootFunctionAddSocketsRandomly.Serializer());

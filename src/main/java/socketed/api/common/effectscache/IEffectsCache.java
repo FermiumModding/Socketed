@@ -1,4 +1,4 @@
-package socketed.api.common.capabilities.effectscache;
+package socketed.api.common.effectscache;
 
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
@@ -7,7 +7,7 @@ import socketed.api.socket.gem.effect.slot.ISlotType;
 
 import java.util.List;
 
-public interface ICapabilityEffectsCache {
+public interface IEffectsCache {
 
     /**
      * Read only view of active effects

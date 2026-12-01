@@ -10,8 +10,8 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.util.DamageSource;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import socketed.api.common.capabilities.effectscache.CapabilityEffectsCacheHandler;
-import socketed.api.common.capabilities.effectscache.ICapabilityEffectsCache;
+import socketed.api.common.effectscache.EffectsCacheHandler;
+import socketed.api.common.effectscache.IEffectsCache;
 import socketed.api.socket.gem.effect.activatable.callback.GenericEventCallback;
 import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
 import socketed.common.socket.gem.effect.activatable.activator.AttackActivator;
@@ -65,7 +65,7 @@ public class FirstAidCompat {
     }
 
     private static void handleAttacked(GenericEventCallback<? extends LivingEvent> callback, EntityPlayer player, EntityLivingBase attacker, Set<EntityEquipmentSlot> hitEquipmentSlots) {
-        ICapabilityEffectsCache cachedEffects = player.getCapability(CapabilityEffectsCacheHandler.CAP_EFFECTS_CACHE, null);
+        IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
         if(cachedEffects == null) return;
 
         //Handle cached effects
