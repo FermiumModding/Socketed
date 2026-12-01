@@ -34,11 +34,12 @@ public class TooltipHandler {
         if(stack.isEmpty()) return Collections.emptyList();
         if(!SocketedUtil.hasCompletedLoading(true)) return Collections.emptyList();
 
+        List<ITextComponent> tooltips = new ArrayList<>();
         ISocketable sockets = SocketableHandler.get(stack);
-        if(sockets != null) return getSocketTooltips(stack, sockets, showDetails);
+        if(sockets != null) tooltips.addAll(getSocketTooltips(stack, sockets, showDetails));
         GemType gemType = SocketedUtil.getGemTypeFromItemStack(stack);
-        if(gemType != null) return getGemTooltips(gemType, showDetails);
-        return Collections.emptyList();
+        if(gemType != null) tooltips.addAll(getGemTooltips(gemType, showDetails));
+        return tooltips;
     }
 
     /**

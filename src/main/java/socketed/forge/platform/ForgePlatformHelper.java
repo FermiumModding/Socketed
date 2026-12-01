@@ -47,7 +47,7 @@ public class ForgePlatformHelper implements IPlatformHelper {
     @Nullable
     @Override
     public Item getItem(ResourceLocation id) {
-        return ForgeRegistries.ITEMS.getValue(id);
+        return ForgeRegistries.ITEMS.containsKey(id) ? ForgeRegistries.ITEMS.getValue(id) : null;
     }
 
     @Nullable
