@@ -78,8 +78,8 @@ public class Socketable implements ISocketable {
 	
 	private void addSocketFromNBT(String socketType, NBTTagCompound tags) {
 		if(socketType == null || socketType.isEmpty() || tags == null) return;
-		if(SocketedConfig.enchantmentLock() && this.itemStack.isItemEnchanted()) return;
-		
+		//Enchantment Lock is not checked here, it only prevents adding new sockets, existing sockets are never removed by reading
+
 		Function<NBTTagCompound, ? extends GenericSocket> fromNBTFunction = JsonConfig.socketNBTDeserializerMap.get(socketType);
 		//If an addon that added a socket was removed, remove the socket
 		if(fromNBTFunction == null) return;
