@@ -5,7 +5,9 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.init.SoundEvents;
+import net.minecraft.util.ChatAllowedCharacters;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.input.Keyboard;
@@ -40,6 +42,12 @@ public abstract class GuiEditorBase extends GuiScreen {
     protected static final int COLOR_TARGET = 0xFF8FE36B;
     protected static final int COLOR_CONDITION = 0xFFE98CF0;
     protected static final int COLOR_FILTER = 0xFFA6B1FF;
+
+    static final int KEY_ESCAPE = Keyboard.KEY_ESCAPE;
+    static final int KEY_TAB = Keyboard.KEY_TAB;
+    static final int KEY_ENTER = Keyboard.KEY_RETURN;
+    static final int KEY_NUMPAD_ENTER = Keyboard.KEY_NUMPADENTER;
+    static final int KEY_BACKSPACE = Keyboard.KEY_BACK;
 
     @Nullable
     private EditorDropdown dropdown = null;
@@ -77,12 +85,55 @@ public abstract class GuiEditorBase extends GuiScreen {
 
         public void draw(int mouseX, int mouseY, boolean canHover) {
             boolean hovered = canHover && !isDropdownOpen() && this.enabled && this.isInside(mouseX, mouseY);
-            Gui.drawRect(this.x, this.y, this.x + this.width, this.y + this.height, this.selected ? COLOR_ACCENT : COLOR_BORDER);
-            Gui.drawRect(this.x + 1, this.y + 1, this.x + this.width - 1, this.y + this.height - 1, hovered ? COLOR_BUTTON_HOVER : COLOR_BUTTON);
-            String text = fontRenderer.trimStringToWidth(this.label, this.width - 6);
+            fill(this.x, this.y, this.x + this.width, this.y + this.height, this.selected ? COLOR_ACCENT : COLOR_BORDER);
+            fill(this.x + 1, this.y + 1, this.x + this.width - 1, this.y + this.height - 1, hovered ? COLOR_BUTTON_HOVER : COLOR_BUTTON);
+            String text = trimText(this.label, this.width - 6);
             int color = !this.enabled ? COLOR_TEXT_DISABLED : this.textColor;
-            fontRenderer.drawString(text, this.x + (this.width - fontRenderer.getStringWidth(text)) / 2, this.y + (this.height - 8) / 2, color);
+            drawText(text, this.x + (this.width - textWidth(text)) / 2, this.y + (this.height - 8) / 2, color);
         }
+    }
+
+    //
+    // Version specific drawing and utilities, the editor screens only use these
+    //
+
+    protected void fill(int left, int top, int right, int bottom, int color) {
+        Gui.drawRect(left, top, right, bottom, color);
+    }
+
+    protected void drawText(String text, int x, int y, int color) {
+        this.fontRenderer.drawString(text, x, y, color);
+    }
+
+    protected int textWidth(String text) {
+        return this.fontRenderer.getStringWidth(text);
+    }
+
+    protected String trimText(String text, int width) {
+        return this.fontRenderer.trimStringToWidth(text, width);
+    }
+
+    protected EditorTextField createTextField(int x, int y, int width, int height) {
+        return new EditorTextField(this.fontRenderer, x, y, width, height);
+    }
+
+    /**
+     * @param screen the screen to open, or null to close the editor
+     */
+    protected void displayScreen(@Nullable GuiEditorBase screen) {
+        this.mc.displayGuiScreen(screen);
+    }
+
+    protected static String translate(String key, Object... args) {
+        return I18n.format(key, args);
+    }
+
+    protected static boolean isAllowedCharacter(char character) {
+        return ChatAllowedCharacters.isAllowedCharacter(character);
+    }
+
+    protected static int clamp(int value, int min, int max) {
+        return value < min ? min : Math.min(value, max);
     }
 
     protected void playClickSound() {
@@ -98,7 +149,7 @@ public abstract class GuiEditorBase extends GuiScreen {
     }
 
     protected void openDropdown(int x, int y, int width, int height, List<String> options, String current, ToIntFunction<String> optionColor, Consumer<String> onSelect) {
-        this.dropdown = new EditorDropdown(this.fontRenderer, x, y, width, height, this.width, this.height, options, current, optionColor, onSelect);
+        this.dropdown = new EditorDropdown(this, x, y, width, height, this.width, this.height, options, current, optionColor, onSelect);
     }
 
     protected void beginClip(int x, int y, int width, int height) {
@@ -112,8 +163,8 @@ public abstract class GuiEditorBase extends GuiScreen {
     }
 
     protected void drawPane(int left, int top, int right, int bottom) {
-        Gui.drawRect(left - 1, top - 1, right + 1, bottom + 1, COLOR_BORDER);
-        Gui.drawRect(left, top, right, bottom, COLOR_PANE);
+        this.fill(left - 1, top - 1, right + 1, bottom + 1, COLOR_BORDER);
+        this.fill(left, top, right, bottom, COLOR_PANE);
     }
 
     protected abstract void drawContent(int mouseX, int mouseY);
@@ -173,7 +224,7 @@ public abstract class GuiEditorBase extends GuiScreen {
     @Override
     protected void keyTyped(char typedChar, int keyCode) {
         if(this.dropdown != null) {
-            if(keyCode == Keyboard.KEY_ESCAPE || this.dropdown.key(typedChar, keyCode)) this.closeDropdown();
+            if(keyCode == KEY_ESCAPE || this.dropdown.key(typedChar, keyCode)) this.closeDropdown();
             return;
         }
         this.onKey(typedChar, keyCode);

@@ -1,8 +1,6 @@
 package socketed.client.gui.editor;
 
 import com.google.gson.annotations.SerializedName;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
 import socketed.api.socket.gem.effect.activatable.condition.GenericCondition;
@@ -27,7 +25,6 @@ import java.util.TreeMap;
  * Describes how json values should be edited, built by reflection from the same classes and registries used for loading
  * This allows types registered by addons to be edited without any additional handling
  */
-@SideOnly(Side.CLIENT)
 public class EditorSchema {
     public enum Kind { TEXT, INTEGER, DECIMAL, RANGE, BOOLEAN, CHOICE, POLYMORPHIC, LIST, OBJECT, RAW }
 

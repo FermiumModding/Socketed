@@ -1,11 +1,5 @@
 package socketed.client.gui.editor;
 
-import net.minecraft.client.gui.FontRenderer;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.util.ChatAllowedCharacters;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-import org.lwjgl.input.Keyboard;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,12 +7,11 @@ import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.ToIntFunction;
 
-@SideOnly(Side.CLIENT)
 public class EditorDropdown {
     private static final int ROW_HEIGHT = 12;
     private static final int MAX_VISIBLE = 12;
 
-    private final FontRenderer font;
+    private final GuiEditorBase owner;
     private final List<String> options;
     private final String current;
     private final ToIntFunction<String> optionColor;
@@ -38,8 +31,8 @@ public class EditorDropdown {
     private int width;
     private int visibleRows;
 
-    public EditorDropdown(FontRenderer font, int x, int y, int width, int height, int screenWidth, int screenHeight, List<String> options, String current, ToIntFunction<String> optionColor, Consumer<String> onSelect) {
-        this.font = font;
+    public EditorDropdown(GuiEditorBase owner, int x, int y, int width, int height, int screenWidth, int screenHeight, List<String> options, String current, ToIntFunction<String> optionColor, Consumer<String> onSelect) {
+        this.owner = owner;
         this.anchorX = x;
         this.anchorY = y;
         this.anchorWidth = width;
@@ -79,7 +72,7 @@ public class EditorDropdown {
         this.top = openBelow ? this.anchorY + this.anchorHeight : this.anchorY - height;
 
         int widest = this.anchorWidth;
-        for(String option : this.options) widest = Math.max(widest, this.font.getStringWidth(option) + 12);
+        for(String option : this.options) widest = Math.max(widest, this.owner.textWidth(option) + 12);
         this.width = Math.min(widest, this.screenWidth - 8);
         this.left = Math.max(4, Math.min(this.anchorX, this.screenWidth - this.width - 4));
     }
@@ -110,18 +103,18 @@ public class EditorDropdown {
     }
 
     public boolean key(char typedChar, int keyCode) {
-        if(keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER) {
+        if(keyCode == GuiEditorBase.KEY_ENTER || keyCode == GuiEditorBase.KEY_NUMPAD_ENTER) {
             if(this.filtered.isEmpty()) return false;
             this.onSelect.accept(this.filtered.get(0));
             return true;
         }
-        if(keyCode == Keyboard.KEY_BACK) {
+        if(keyCode == GuiEditorBase.KEY_BACKSPACE) {
             if(!this.filter.isEmpty()) {
                 this.filter = this.filter.substring(0, this.filter.length() - 1);
                 this.refilter();
             }
         }
-        else if(ChatAllowedCharacters.isAllowedCharacter(typedChar)) {
+        else if(GuiEditorBase.isAllowedCharacter(typedChar)) {
             this.filter += typedChar;
             this.refilter();
         }
@@ -130,15 +123,15 @@ public class EditorDropdown {
 
     public void draw(int mouseX, int mouseY) {
         int height = this.getHeight();
-        Gui.drawRect(this.left, this.top, this.left + this.width, this.top + height, GuiEditorBase.COLOR_ACCENT);
-        Gui.drawRect(this.left + 1, this.top + 1, this.left + this.width - 1, this.top + height - 1, GuiEditorBase.COLOR_PANE);
+        this.owner.fill(this.left, this.top, this.left + this.width, this.top + height, GuiEditorBase.COLOR_ACCENT);
+        this.owner.fill(this.left + 1, this.top + 1, this.left + this.width - 1, this.top + height - 1, GuiEditorBase.COLOR_PANE);
 
         if(!this.filter.isEmpty()) {
-            this.font.drawString(this.font.trimStringToWidth(this.filter, this.width - 8), this.left + 4, this.top + 3, GuiEditorBase.COLOR_TEXT_DIM);
+            this.owner.drawText(this.owner.trimText(this.filter, this.width - 8), this.left + 4, this.top + 3, GuiEditorBase.COLOR_TEXT_DIM);
         }
         int rowsTop = this.getRowsTop();
         if(this.filtered.isEmpty()) {
-            this.font.drawString("-", this.left + 4, rowsTop + 2, GuiEditorBase.COLOR_TEXT_DISABLED);
+            this.owner.drawText("-", this.left + 4, rowsTop + 2, GuiEditorBase.COLOR_TEXT_DISABLED);
             return;
         }
         boolean scrollable = this.filtered.size() > this.visibleRows;
@@ -147,15 +140,15 @@ public class EditorDropdown {
             String option = this.filtered.get(i + this.scroll);
             int y = rowsTop + i * ROW_HEIGHT;
             boolean hovered = mouseX >= this.left && mouseX < rowRight && mouseY >= y && mouseY < y + ROW_HEIGHT;
-            if(hovered) Gui.drawRect(this.left + 1, y, rowRight, y + ROW_HEIGHT, GuiEditorBase.COLOR_BUTTON_HOVER);
-            else if(option.equals(this.current)) Gui.drawRect(this.left + 1, y, rowRight, y + ROW_HEIGHT, GuiEditorBase.COLOR_BUTTON);
-            this.font.drawString(this.font.trimStringToWidth(option, rowRight - this.left - 6), this.left + 4, y + 2, this.optionColor.applyAsInt(option));
+            if(hovered) this.owner.fill(this.left + 1, y, rowRight, y + ROW_HEIGHT, GuiEditorBase.COLOR_BUTTON_HOVER);
+            else if(option.equals(this.current)) this.owner.fill(this.left + 1, y, rowRight, y + ROW_HEIGHT, GuiEditorBase.COLOR_BUTTON);
+            this.owner.drawText(this.owner.trimText(option, rowRight - this.left - 6), this.left + 4, y + 2, this.optionColor.applyAsInt(option));
         }
         if(scrollable) {
             int trackHeight = this.visibleRows * ROW_HEIGHT;
             int barHeight = Math.max(6, trackHeight * this.visibleRows / this.filtered.size());
             int barTop = rowsTop + (trackHeight - barHeight) * this.scroll / (this.filtered.size() - this.visibleRows);
-            Gui.drawRect(this.left + this.width - 3, barTop, this.left + this.width - 1, barTop + barHeight, GuiEditorBase.COLOR_BORDER);
+            this.owner.fill(this.left + this.width - 3, barTop, this.left + this.width - 1, barTop + barHeight, GuiEditorBase.COLOR_BORDER);
         }
     }
 }

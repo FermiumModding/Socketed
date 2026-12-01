@@ -4,13 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiTextField;
-import net.minecraft.client.resources.I18n;
-import net.minecraft.util.math.MathHelper;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
-import org.lwjgl.input.Keyboard;
 import socketed.client.gui.editor.EditorFormModel.ArraySlot;
 import socketed.client.gui.editor.EditorFormModel.ObjectSlot;
 import socketed.client.gui.editor.EditorFormModel.Slot;
@@ -33,7 +26,6 @@ import static socketed.client.gui.editor.EditorFormModel.UNSET;
  * The left pane is an outline of the nested parts such as effects and activators, the right pane has the fields of the selected part
  * State and edits are handled by EditorFormModel, this handles layout, widgets and input
  */
-@SideOnly(Side.CLIENT)
 public class GuiSocketedEditorForm extends GuiEditorBase {
     private static final int MAX_PANEL_WIDTH = 720;
     private static final int TREE_ROW_HEIGHT = 14;
@@ -75,7 +67,7 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
         private final int y;
         private final int width;
         @Nullable
-        private GuiTextField field = null;
+        private EditorTextField field = null;
         @Nullable
         private Predicate<String> commit = null;
         @Nullable
@@ -95,7 +87,7 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
 
     public GuiSocketedEditorForm(GuiSocketedEditor parent, boolean combination, @Nullable String name, @Nullable String json) {
         this.parent = parent;
-        this.model = new EditorFormModel(combination, name, json, I18n.format("socketed.editor.general"), () -> {
+        this.model = new EditorFormModel(combination, name, json, translate("socketed.editor.general"), () -> {
             this.markDirty();
             this.rebuild();
         });
@@ -111,12 +103,12 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
         this.bottom = this.height - 8;
         this.contentTop = this.top + 22;
         this.contentBottom = this.bottom - 28;
-        this.treeRight = this.left + 4 + MathHelper.clamp(panelWidth / 3, 120, 220);
+        this.treeRight = this.left + 4 + clamp(panelWidth / 3, 120, 220);
         this.detailLeft = this.treeRight + 6;
         this.cellsTop = this.contentTop + 22;
 
-        this.saveButton = new FlatButton(this.left + 6, this.bottom - 24, 90, 18, I18n.format("socketed.editor.save"), this::save);
-        this.backButton = new FlatButton(this.right - 96, this.bottom - 24, 90, 18, I18n.format(this.confirmDiscard ? "socketed.editor.discard" : "socketed.editor.back"), this::back);
+        this.saveButton = new FlatButton(this.left + 6, this.bottom - 24, 90, 18, translate("socketed.editor.save"), this::save);
+        this.backButton = new FlatButton(this.right - 96, this.bottom - 24, 90, 18, translate(this.confirmDiscard ? "socketed.editor.discard" : "socketed.editor.back"), this::back);
         this.rebuild();
     }
 
@@ -148,11 +140,11 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
 
         this.removeNodeButton = null;
         if(node.remove != null) {
-            this.removeNodeButton = new FlatButton(this.right - 76, this.contentTop + 2, 70, 16, I18n.format("socketed.editor.remove"), node.remove);
+            this.removeNodeButton = new FlatButton(this.right - 76, this.contentTop + 2, 70, 16, translate("socketed.editor.remove"), node.remove);
         }
 
         if(node.path.isEmpty() && this.model.isNew()) {
-            this.addTextCell(I18n.format("socketed.editor.name"), this.model.getNewName(), "/name", value -> {
+            this.addTextCell(translate("socketed.editor.name"), this.model.getNewName(), "/name", value -> {
                 this.model.setNewName(value);
                 return true;
             }, null);
@@ -172,7 +164,7 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
         options.addAll(node.schema.types.keySet());
         if(!options.contains(current)) options.add(current);
 
-        this.addDropdownCell(I18n.format("socketed.editor.type"), options, current, selected -> {
+        this.addDropdownCell(translate("socketed.editor.type"), options, current, selected -> {
             if(selected.equals(current)) return;
             this.model.setPolymorphicType(node, selected);
             this.markDirty();
@@ -202,7 +194,7 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
 
     private void buildListDetail(TreeNode node) {
         Cell addCell = this.addCell("", false);
-        addCell.button = new FlatButton(addCell.x, 0, addCell.width, WIDGET_HEIGHT, I18n.format("socketed.editor.add"), () -> {
+        addCell.button = new FlatButton(addCell.x, 0, addCell.width, WIDGET_HEIGHT, translate("socketed.editor.add"), () -> {
             if(this.model.addListElement(node)) this.detailScroll = 0;
             this.markDirty();
             this.rebuild();
@@ -291,11 +283,11 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
         Cell cell = this.addCell(label, remove != null);
         cell.path = path;
         cell.commit = commit;
-        cell.field = new GuiTextField(0, this.fontRenderer, cell.x + 1, 0, cell.width - 2, WIDGET_HEIGHT - 2);
-        cell.field.setMaxStringLength(4096);
+        cell.field = this.createTextField(cell.x + 1, 0, cell.width - 2, WIDGET_HEIGHT - 2);
+        cell.field.setMaxLength(4096);
         String invalid = this.model.getInvalidText(path);
         cell.field.setText(invalid != null ? invalid : initial);
-        cell.field.setCursorPositionZero();
+        cell.field.moveCursorToStart();
         if(invalid != null) cell.field.setTextColor(COLOR_INVALID);
         this.addRemove(cell, remove);
     }
@@ -326,7 +318,7 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
     private void markDirty() {
         this.model.markDirty();
         this.confirmDiscard = false;
-        this.backButton.label = I18n.format("socketed.editor.back");
+        this.backButton.label = translate("socketed.editor.back");
         this.status = "";
     }
 
@@ -340,14 +332,14 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
         if(invalidPath != null) {
             String label = invalidPath.substring(invalidPath.lastIndexOf('/') + 1);
             this.select(invalidPath.substring(0, invalidPath.lastIndexOf('/')));
-            this.setStatus(I18n.format("socketed.editor.invalidrow", label), COLOR_INVALID);
+            this.setStatus(translate("socketed.editor.invalidrow", label), COLOR_INVALID);
             return;
         }
         boolean isNew = this.model.isNew();
         String saveName = this.model.getSaveName();
         if(saveName.isEmpty()) {
             this.select("");
-            this.setStatus(I18n.format("socketed.editor.namerequired"), COLOR_INVALID);
+            this.setStatus(translate("socketed.editor.namerequired"), COLOR_INVALID);
             return;
         }
         String json = this.model.toJson();
@@ -358,19 +350,19 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
         }
         this.model.markSaved(saveName);
         this.confirmDiscard = false;
-        this.backButton.label = I18n.format("socketed.editor.back");
+        this.backButton.label = translate("socketed.editor.back");
         this.parent.setEntry(this.model.isCombination(), saveName, json);
         if(isNew) this.buildDetail();
-        this.setStatus(I18n.format("socketed.editor.saved"), COLOR_SUCCESS);
+        this.setStatus(translate("socketed.editor.saved"), COLOR_SUCCESS);
     }
 
     private void back() {
         if(this.model.isDirty() && !this.confirmDiscard) {
             this.confirmDiscard = true;
-            this.backButton.label = I18n.format("socketed.editor.discard");
+            this.backButton.label = translate("socketed.editor.discard");
             return;
         }
-        this.mc.displayGuiScreen(this.parent);
+        this.displayScreen(this.parent);
     }
 
     private int getTreeRowY(int index) {
@@ -395,18 +387,18 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
 
     private void clampTreeScroll() {
         int content = this.model.getVisibleNodes().size() * TREE_ROW_HEIGHT;
-        this.treeScroll = MathHelper.clamp(this.treeScroll, 0, Math.max(0, content - (this.contentBottom - this.contentTop)));
+        this.treeScroll = clamp(this.treeScroll, 0, Math.max(0, content - (this.contentBottom - this.contentTop)));
     }
 
     private void clampDetailScroll() {
         int rows = this.cells.isEmpty() ? 0 : this.cells.get(this.cells.size() - 1).y + CELL_HEIGHT;
-        this.detailScroll = MathHelper.clamp(this.detailScroll, 0, Math.max(0, rows - (this.contentBottom - this.cellsTop)));
+        this.detailScroll = clamp(this.detailScroll, 0, Math.max(0, rows - (this.contentBottom - this.cellsTop)));
     }
 
     private void positionCells() {
         for(Cell cell : this.cells) {
             int widgetY = this.cellsTop + cell.y + 10 - this.detailScroll;
-            if(cell.field != null) cell.field.y = widgetY + 1;
+            if(cell.field != null) cell.field.setY(widgetY + 1);
             if(cell.button != null) cell.button.y = widgetY;
             if(cell.remove != null) cell.remove.y = widgetY;
         }
@@ -416,7 +408,7 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
     public void updateScreen() {
         super.updateScreen();
         for(Cell cell : this.cells) {
-            if(cell.field != null) cell.field.updateCursorCounter();
+            if(cell.field != null) cell.field.tick();
         }
     }
 
@@ -464,16 +456,16 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
 
     @Override
     protected void onKey(char typedChar, int keyCode) {
-        if(keyCode == Keyboard.KEY_ESCAPE) {
+        if(keyCode == KEY_ESCAPE) {
             this.back();
             return;
         }
-        if(keyCode == Keyboard.KEY_TAB) {
+        if(keyCode == KEY_TAB) {
             this.focusNextField();
             return;
         }
         for(Cell cell : this.cells) {
-            if(cell.field != null && cell.field.isFocused() && cell.field.textboxKeyTyped(typedChar, keyCode)) {
+            if(cell.field != null && cell.field.isFocused() && cell.field.keyTyped(typedChar, keyCode)) {
                 boolean valid = cell.commit == null || cell.commit.test(cell.field.getText());
                 cell.field.setTextColor(valid ? 0xE0E0E0 : COLOR_INVALID);
                 this.model.setInvalidText(cell.path, valid ? null : cell.field.getText());
@@ -484,7 +476,7 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
     }
 
     private void focusNextField() {
-        List<GuiTextField> fields = new ArrayList<>();
+        List<EditorTextField> fields = new ArrayList<>();
         for(Cell cell : this.cells) {
             if(cell.field != null) fields.add(cell.field);
         }
@@ -502,11 +494,11 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
 
     @Override
     protected void drawContent(int mouseX, int mouseY) {
-        Gui.drawRect(this.left, this.top, this.right, this.bottom, COLOR_PANEL);
-        String title = this.model.getName() != null ? this.model.getName() : I18n.format(this.model.isCombination() ? "socketed.editor.newcombination" : "socketed.editor.newgemtype");
-        this.fontRenderer.drawString(title, this.left + 6, this.top + 7, COLOR_TEXT);
-        String type = I18n.format(this.model.isCombination() ? "socketed.editor.combinations" : "socketed.editor.gemtypes");
-        this.fontRenderer.drawString(type, this.right - 6 - this.fontRenderer.getStringWidth(type), this.top + 7, COLOR_TEXT_DIM);
+        this.fill(this.left, this.top, this.right, this.bottom, COLOR_PANEL);
+        String title = this.model.getName() != null ? this.model.getName() : translate(this.model.isCombination() ? "socketed.editor.newcombination" : "socketed.editor.newgemtype");
+        this.drawText(title, this.left + 6, this.top + 7, COLOR_TEXT);
+        String type = translate(this.model.isCombination() ? "socketed.editor.combinations" : "socketed.editor.gemtypes");
+        this.drawText(type, this.right - 6 - this.textWidth(type), this.top + 7, COLOR_TEXT_DIM);
 
         this.drawTree(mouseX, mouseY);
         this.drawDetail(mouseX, mouseY);
@@ -515,9 +507,9 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
         this.backButton.draw(mouseX, mouseY, true);
         if(!this.status.isEmpty()) {
             int available = this.backButton.x - this.saveButton.x - this.saveButton.width - 8;
-            String text = this.fontRenderer.trimStringToWidth(this.status, available);
+            String text = this.trimText(this.status, available);
             int center = (this.saveButton.x + this.saveButton.width + this.backButton.x) / 2;
-            this.fontRenderer.drawString(text, center - this.fontRenderer.getStringWidth(text) / 2, this.bottom - 19, this.statusColor);
+            this.drawText(text, center - this.textWidth(text) / 2, this.bottom - 19, this.statusColor);
         }
     }
 
@@ -534,10 +526,10 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
             if(y + TREE_ROW_HEIGHT < this.contentTop || y >= this.contentBottom) continue;
             boolean hovered = canHover && mouseY >= y && mouseY < y + TREE_ROW_HEIGHT;
             if(node == selected) {
-                Gui.drawRect(paneLeft, y, this.treeRight, y + TREE_ROW_HEIGHT, COLOR_BUTTON_HOVER);
-                Gui.drawRect(paneLeft, y, paneLeft + 2, y + TREE_ROW_HEIGHT, COLOR_ACCENT);
+                this.fill(paneLeft, y, this.treeRight, y + TREE_ROW_HEIGHT, COLOR_BUTTON_HOVER);
+                this.fill(paneLeft, y, paneLeft + 2, y + TREE_ROW_HEIGHT, COLOR_ACCENT);
             }
-            else if(hovered) Gui.drawRect(paneLeft, y, this.treeRight, y + TREE_ROW_HEIGHT, COLOR_BUTTON);
+            else if(hovered) this.fill(paneLeft, y, this.treeRight, y + TREE_ROW_HEIGHT, COLOR_BUTTON);
 
             int labelX = this.getTreeLabelX(node);
             if(node.isCollapsible()) {
@@ -552,21 +544,21 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
 
     private void drawTreeArrow(int x, int y, boolean collapsed, int color) {
         for(int i = 0; i < 3; i++) {
-            if(collapsed) Gui.drawRect(x + 1 + i, y + 5 + i, x + 2 + i, y + 10 - i, color);
-            else Gui.drawRect(x + i, y + 6 + i, x + 5 - i, y + 7 + i, color);
+            if(collapsed) this.fill(x + 1 + i, y + 5 + i, x + 2 + i, y + 10 - i, color);
+            else this.fill(x + i, y + 6 + i, x + 5 - i, y + 7 + i, color);
         }
     }
 
     private void drawNodeText(TreeNode node, int x, int y, int maxWidth, int labelColor, int valueColor) {
         if(node.value == null) {
-            this.fontRenderer.drawString(this.fontRenderer.trimStringToWidth(node.label, maxWidth), x, y, labelColor);
+            this.drawText(this.trimText(node.label, maxWidth), x, y, labelColor);
             return;
         }
-        String label = this.fontRenderer.trimStringToWidth(node.label + ": ", maxWidth);
-        this.fontRenderer.drawString(label, x, y, labelColor);
-        int labelWidth = this.fontRenderer.getStringWidth(label);
+        String label = this.trimText(node.label + ": ", maxWidth);
+        this.drawText(label, x, y, labelColor);
+        int labelWidth = this.textWidth(label);
         if(labelWidth < maxWidth) {
-            this.fontRenderer.drawString(this.fontRenderer.trimStringToWidth(node.value, maxWidth - labelWidth), x + labelWidth, y, valueColor);
+            this.drawText(this.trimText(node.value, maxWidth - labelWidth), x + labelWidth, y, valueColor);
         }
     }
 
@@ -577,7 +569,7 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
         TreeNode selected = this.model.getSelected();
         this.drawNodeText(selected, this.detailLeft + 4, this.contentTop + 6, headingWidth, COLOR_TEXT, this.getValueColor(selected));
         if(this.removeNodeButton != null) this.removeNodeButton.draw(mouseX, mouseY, true);
-        Gui.drawRect(this.detailLeft, this.cellsTop - 2, paneRight, this.cellsTop - 1, COLOR_BORDER);
+        this.fill(this.detailLeft, this.cellsTop - 2, paneRight, this.cellsTop - 1, COLOR_BORDER);
 
         this.positionCells();
         boolean canHover = this.isInCells(mouseX, mouseY);
@@ -585,8 +577,8 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
         for(Cell cell : this.cells) {
             int y = this.cellsTop + cell.y - this.detailScroll;
             if(y + CELL_HEIGHT < this.cellsTop || y >= this.contentBottom) continue;
-            this.fontRenderer.drawString(this.fontRenderer.trimStringToWidth(cell.label, cell.width), cell.x, y, COLOR_TEXT_DIM);
-            if(cell.field != null) cell.field.drawTextBox();
+            this.drawText(this.trimText(cell.label, cell.width), cell.x, y, COLOR_TEXT_DIM);
+            if(cell.field != null) cell.field.draw();
             if(cell.button != null) cell.button.draw(mouseX, mouseY, canHover);
             if(cell.remove != null) cell.remove.draw(mouseX, mouseY, canHover);
         }
