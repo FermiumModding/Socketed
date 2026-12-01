@@ -7,24 +7,18 @@ import net.minecraft.inventory.*;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
 import socketed.common.config.SocketedConfig;
 import socketed.common.init.ModBlocks;
-import socketed.api.socket.GenericSocket;
-import socketed.api.socket.gem.GemInstance;
 import socketed.api.util.SocketedUtil;
 
 import javax.annotation.Nonnull;
+import java.util.List;
 
 public class ContainerSocketing extends Container {
     
     private final IInventory socketingInventory;
     private final World world;
     private final BlockPos pos;
-    public static final int xCent = 80;
-    public static final int yCent = 63;
-    public static final double radius = 45.;
 
     public ContainerSocketing(InventoryPlayer playerInventory, World world, BlockPos pos) {
         this.world = world;
@@ -36,7 +30,7 @@ public class ContainerSocketing extends Container {
         };
 
         //Socket slot
-        this.addSlotToContainer(new SlotSocketable(this.socketingInventory, 0, xCent, yCent));
+        this.addSlotToContainer(new SlotSocketable(this.socketingInventory, 0, SocketingLogic.CENTER_X, SocketingLogic.CENTER_Y));
 
         //Gem slots
         for(int i = 0; i < SocketedConfig.maxSockets(); i++) {
@@ -180,7 +174,7 @@ public class ContainerSocketing extends Container {
         
         @Override
         public boolean isItemValid(@Nonnull ItemStack stack) {
-            return stack.hasCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+            return SocketingLogic.isSocketable(stack);
         }
         
         @Override
@@ -192,17 +186,14 @@ public class ContainerSocketing extends Container {
         public void onSlotChanged() {
             if(this.getHasStack()){
                 //New content is item with sockets
-                ICapabilitySocketable sockets = this.getStack().getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
-                int socketCount = sockets.getSocketCount();
+                List<ItemStack> gemStacks = SocketingLogic.getGemStacks(this.getStack());
+                int socketCount = gemStacks.size();
 
                 //Gem slots
-                double angleIncr = 2.0*Math.PI/Math.max(1, socketCount);
                 for(int socketIndex = 0; socketIndex < socketCount; socketIndex++) {
-                    int x = xCent + (int)(radius*Math.sin(socketIndex*angleIncr));
-                    int y = yCent - (int)(radius*Math.cos(socketIndex*angleIncr));
-
-                    inventorySlots.get(socketIndex+1).xPos = x;
-                    inventorySlots.get(socketIndex+1).yPos = y;
+                    int[] position = SocketingLogic.getSocketSlotPosition(socketIndex, socketCount);
+                    inventorySlots.get(socketIndex+1).xPos = position[0];
+                    inventorySlots.get(socketIndex+1).yPos = position[1];
                 }
                 //Remove all the other sockets if we swapped from one item to another
                 for(int socketIndex = socketCount; socketIndex < SocketedConfig.maxSockets(); socketIndex++){
@@ -212,8 +203,7 @@ public class ContainerSocketing extends Container {
                 }
 
                 for(int i = 0; i < socketCount; i++) {
-                    GemInstance gem = sockets.getGemAt(i);
-                    this.inventory.setInventorySlotContents(i + 1, gem != null ? gem.getItemStack() : ItemStack.EMPTY);
+                    this.inventory.setInventorySlotContents(i + 1, gemStacks.get(i));
                 }
             } else {
                 //New stack is empty, remove socket slots
@@ -235,34 +225,12 @@ public class ContainerSocketing extends Container {
 
         @Override
         public boolean isItemValid(@Nonnull ItemStack stack) {
-            ItemStack socketable = this.inventory.getStackInSlot(0);
-            if(socketable.isEmpty()) return false;
-            
-            ICapabilitySocketable cap = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
-            if(cap == null) return false;
-            if(cap.getSocketCount() < this.getSlotIndex()) return false;
-            
-            GenericSocket socket = cap.getSocketAt(this.getSlotIndex() - 1);
-            if(socket != null) {
-                //Creating a new instance isn't the best for performance but better safe than sorry for using GemType check here
-                GemInstance gem = new GemInstance(stack);
-                if(gem.validate() && gem.getGemType().hasEffectsForStack(socketable)) {
-                    return socket.acceptsGem(gem, false) && cap.isUnderGemTypeCap(gem.getGemType(), this.getSlotIndex() - 1);
-                }
-            }
-            return false;
+            return SocketingLogic.canInsertGem(this.inventory.getStackInSlot(0), this.getSlotIndex() - 1, stack);
         }
         
         @Override
         public boolean canTakeStack(EntityPlayer playerIn) {
-            ItemStack socketable = this.inventory.getStackInSlot(0);
-            if(socketable.isEmpty()) return false;
-            
-            ICapabilitySocketable cap = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
-            if(cap == null) return false;
-            
-            GenericSocket socket = cap.getSocketAt(this.getSlotIndex() - 1);
-            return socket != null && !socket.isLocked();
+            return SocketingLogic.canRemoveGem(this.inventory.getStackInSlot(0), this.getSlotIndex() - 1);
         }
         
         @Override
@@ -272,20 +240,7 @@ public class ContainerSocketing extends Container {
 
         @Override
         public void onSlotChanged() {
-            ItemStack socketable = this.inventory.getStackInSlot(0);
-            if(!socketable.isEmpty()) {
-                ICapabilitySocketable cap = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
-                if(cap != null) {
-                    if(this.getHasStack()) {
-                        GemInstance current = cap.getGemAt(this.getSlotIndex() - 1);
-                        if(current == null || !ItemStack.areItemsEqual(current.getItemStack(), this.getStack())) {
-                            GemInstance gem = new GemInstance(this.getStack());
-                            if(gem.validate()) cap.replaceGemAt(gem, this.getSlotIndex() - 1);
-                        }
-                    }//Replace/Remove results are ignored, have to hope isItemValid/canTakeStack are handled properly by this point
-                    else cap.removeGemAt(this.getSlotIndex() - 1);
-                }
-            }
+            SocketingLogic.applyGemSlot(this.inventory.getStackInSlot(0), this.getSlotIndex() - 1, this.getStack());
             this.inventory.markDirty();
         }
     }

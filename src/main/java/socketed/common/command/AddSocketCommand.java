@@ -1,7 +1,5 @@
 package socketed.common.command;
 
-import socketed.platform.Services;
-import socketed.client.SocketedClient;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
@@ -10,24 +8,14 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.text.Style;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
-import socketed.api.socket.GenericSocket;
-import socketed.api.socket.TieredSocket;
-import socketed.common.config.SocketedConfig;
-import socketed.common.config.JsonEditorStorage;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 public class AddSocketCommand extends CommandBase {
     
@@ -44,18 +32,6 @@ public class AddSocketCommand extends CommandBase {
                 "/socketed disable <index>" + "\n" +
                 "/socketed editor";
     }
-    
-    private void openEditor(MinecraftServer server, EntityPlayer player) {
-        if(!Services.PLATFORM.isPhysicalClient() || !SocketedClient.isPrivateSingleplayer(server)) {
-            player.sendMessage(new TextComponentString("The Socketed editor can only be used in singleplayer").setStyle(new Style().setColor(TextFormatting.YELLOW)));
-            return;
-        }
-        if(SocketedConfig.onlyUseDefaults()) {
-            player.sendMessage(new TextComponentString("Only Use Default Effects is enabled in the Socketed config, disable it to use the editor").setStyle(new Style().setColor(TextFormatting.YELLOW)));
-            return;
-        }
-        SocketedClient.openEditor(JsonEditorStorage.readAll(false), JsonEditorStorage.readAll(true));
-    }
 
     @Override
     public void execute(MinecraftServer server, ICommandSender sender, String[] argString) throws WrongUsageException {
@@ -67,122 +43,66 @@ public class AddSocketCommand extends CommandBase {
             throw new WrongUsageException("Invalid command usage, no arguments", new Object[]{argString});
         EntityPlayer player = (EntityPlayer)sender.getCommandSenderEntity();
         if(argString[0].equals("editor")) {
-            this.openEditor(server, player);
+            String reason = SocketCommandLogic.getEditorUnavailableReason(server);
+            if(reason != null) player.sendMessage(new TextComponentString(reason).setStyle(new Style().setColor(TextFormatting.YELLOW)));
+            else SocketCommandLogic.openEditor();
             return;
         }
         ItemStack mainhand = player.getHeldItemMainhand().copy();
-        ICapabilitySocketable cap = mainhand.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
-        if(cap == null)
+        if(!SocketCommandLogic.isSocketable(mainhand))
             throw new WrongUsageException("Invalid command usage, Item not Socketable", new Object[]{argString});
-		switch(argString[0]) {
-			case "add": {
-                int previousCount = cap.getSocketCount();
-                if(argString.length > 1) {
-                    if(argString[1].equals("generic")) {
-                        cap.addSocket(new GenericSocket());
-                        if(cap.getSocketCount() == previousCount) throw new WrongUsageException("Socket could not be added to this item");
-                        player.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, mainhand);
-                        sender.sendMessage(new TextComponentString("Added generic socket"));
-                        return;
-                    }
-                    else if(argString[1].equals("tiered")) {
-                        int tier = 0;
-                        try {
-                            tier = MathHelper.clamp(Integer.parseInt(argString[2]), 0, SocketedConfig.maxSocketTier());
-                        }
-                        catch(Exception ignored) {}
-                        cap.addSocket(new TieredSocket(tier));
-                        if(cap.getSocketCount() == previousCount) throw new WrongUsageException("Socket could not be added to this item");
-                        player.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, mainhand);
-                        sender.sendMessage(new TextComponentString("Added tier " + tier + " socket"));
-                        return;
-                    }
-                    throw new WrongUsageException("Invalid command usage, must specify socket type <generic/tiered>");
+        try {
+            String message;
+            switch(argString[0]) {
+                case "add": {
+                    if(argString.length < 2) throw new WrongUsageException("Invalid command usage", new Object[]{argString});
+                    message = SocketCommandLogic.add(mainhand, argString[1], parseOptionalInt(argString, 2));
+                    break;
                 }
-                throw new WrongUsageException("Invalid command usage", new Object[]{argString});
-            }
-			case "replace": {
-                if(argString.length > 2) {
-                    int index;
-                    try {
-                        index = Integer.parseInt(argString[1]);
-                    }
-                    catch(Exception ignored) {
-                        index = -1;
-                    }
-                    if(cap.getSocketAt(index) == null) {
-                        throw new WrongUsageException("Invalid command usage, specified index has no socket");
-                    }
-                    
-                    if(argString[2].equals("generic")) {
-                        cap.replaceSocketAt(new GenericSocket(), index);
-                        player.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, mainhand);
-                        sender.sendMessage(new TextComponentString("Replaced index " + index + " with generic socket"));
-                        return;
-                    }
-                    else if(argString[2].equals("tiered")) {
-                        int tier = 0;
-                        try {
-                            tier = MathHelper.clamp(Integer.parseInt(argString[3]), 0, SocketedConfig.maxSocketTier());
-                        }
-                        catch(Exception ignored) {}
-                        cap.replaceSocketAt(new TieredSocket(tier), index);
-                        player.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, mainhand);
-                        sender.sendMessage(new TextComponentString("Replaced index " + index + " with tier " + tier + " socket"));
-                        return;
-                    }
-                    throw new WrongUsageException("Invalid command usage, must specify socket type <generic/tiered>");
+                case "replace": {
+                    if(argString.length < 3) throw new WrongUsageException("Invalid command usage", new Object[]{argString});
+                    message = SocketCommandLogic.replace(mainhand, parseIndex(argString[1]), argString[2], parseOptionalInt(argString, 3));
+                    break;
                 }
-                throw new WrongUsageException("Invalid command usage", new Object[]{argString});
-            }
-			case "lock": {
-                if(argString.length > 1) {
-                    int index;
-                    try {
-                        index = Integer.parseInt(argString[1]);
-                    }
-                    catch(Exception ignored) {
-                        index = -1;
-                    }
-                    GenericSocket socket = cap.getSocketAt(index);
-                    if(socket == null) {
-                        throw new WrongUsageException("Invalid command usage, specified index has no socket");
-                    }
-                    
-                    socket.setLocked(!socket.isLocked());
-                    cap.setCachedNBT(null); //mark dirty
-                    player.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, mainhand);
-                    sender.sendMessage(new TextComponentString("Toggled locked at index " + index));
-                    return;
+                case "lock": {
+                    if(argString.length < 2) throw new WrongUsageException("Invalid command usage", new Object[]{argString});
+                    message = SocketCommandLogic.toggleLocked(mainhand, parseIndex(argString[1]));
+                    break;
                 }
-                throw new WrongUsageException("Invalid command usage", new Object[]{argString});
-            }
-			case "disable": {
-                if(argString.length > 1) {
-                    int index;
-                    try {
-                        index = Integer.parseInt(argString[1]);
-                    }
-                    catch(Exception ignored) {
-                        index = -1;
-                    }
-                    GenericSocket socket = cap.getSocketAt(index);
-                    if(socket == null) {
-                        throw new WrongUsageException("Invalid command usage, specified index has no socket");
-                    }
-                    
-                    socket.setDisabled(!socket.isDisabled());
-                    cap.setCachedNBT(null); //mark dirty
-                    player.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, mainhand);
-                    sender.sendMessage(new TextComponentString("Toggled disabled at index " + index));
-                    return;
+                case "disable": {
+                    if(argString.length < 2) throw new WrongUsageException("Invalid command usage", new Object[]{argString});
+                    message = SocketCommandLogic.toggleDisabled(mainhand, parseIndex(argString[1]));
+                    break;
                 }
-                throw new WrongUsageException("Invalid command usage", new Object[]{argString});
+                default: {
+                    throw new WrongUsageException("Invalid command usage" + "\n" + getUsage(sender));
+                }
             }
-			default: {
-                throw new WrongUsageException("Invalid command usage" + "\n" + getUsage(sender));
-            }
-		}
+            player.setItemStackToSlot(EntityEquipmentSlot.MAINHAND, mainhand);
+            sender.sendMessage(new TextComponentString(message));
+        }
+        catch(SocketCommandException e) {
+            throw new WrongUsageException(e.getMessage());
+        }
+    }
+
+    private static int parseIndex(String arg) {
+        try {
+            return Integer.parseInt(arg);
+        }
+        catch(Exception ignored) {
+            return -1;
+        }
+    }
+
+    @Nullable
+    private static Integer parseOptionalInt(String[] args, int index) {
+        try {
+            return Integer.parseInt(args[index]);
+        }
+        catch(Exception ignored) {
+            return null;
+        }
     }
 
     @Override @Nonnull
@@ -195,26 +115,26 @@ public class AddSocketCommand extends CommandBase {
         if(sender.getEntityWorld().isRemote) return completions;
         EntityPlayer player = (EntityPlayer)sender.getCommandSenderEntity();
 
-        ICapabilitySocketable cap = player.getHeldItemMainhand().getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
-        if(cap == null) return completions;
+        ItemStack mainhand = player.getHeldItemMainhand();
+        if(!SocketCommandLogic.isSocketable(mainhand)) return completions;
 
         if(args[0].equals("add")) {
             if(args.length == 2) {
-                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, Arrays.asList("tiered", "generic")));
+                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, SocketCommandLogic.SOCKET_TYPES));
             } else if(args.length == 3) {
-                if(!args[1].equals("tiered")) return completions;
-                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, IntStream.rangeClosed(0, SocketedConfig.maxSocketTier()).boxed().collect(Collectors.toList())));
+                if(!args[1].equals(SocketCommandLogic.TIERED)) return completions;
+                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, SocketCommandLogic.getTierSuggestions()));
             }
         } else {
             if (args.length == 2) {
-                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, IntStream.range(0, cap.getSockets().size()).boxed().collect(Collectors.toList())));
+                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, SocketCommandLogic.getIndexSuggestions(mainhand)));
             } else if(args.length == 3) {
                 if(!args[0].equals("replace")) return completions;
-                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, Arrays.asList("tiered", "generic")));
+                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, SocketCommandLogic.SOCKET_TYPES));
             } else if(args.length == 4) {
                 if(!args[0].equals("replace")) return completions;
-                if(!args[2].equals("tiered")) return completions;
-                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, IntStream.rangeClosed(0, SocketedConfig.maxSocketTier()).boxed().collect(Collectors.toList())));
+                if(!args[2].equals(SocketCommandLogic.TIERED)) return completions;
+                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, SocketCommandLogic.getTierSuggestions()));
             }
         }
         return completions;

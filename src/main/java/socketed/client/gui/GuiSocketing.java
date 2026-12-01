@@ -21,6 +21,7 @@ import socketed.SocketedCommon;
 import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
 import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
 import socketed.common.container.ContainerSocketing;
+import socketed.common.container.SocketingLogic;
 import socketed.api.socket.GenericSocket;
 import socketed.api.socket.gem.GemType;
 import socketed.api.util.SocketedUtil;
@@ -90,15 +91,15 @@ public class GuiSocketing extends GuiContainer {
             ICapabilitySocketable itemSockets = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
             if(itemSockets != null && itemSockets.getSocketCount() == 0) {
                 String noSockets = I18n.format("socketed.socketinggui.nosockets");
-                this.fontRenderer.drawString(noSockets, ContainerSocketing.xCent + 8 - this.fontRenderer.getStringWidth(noSockets) / 2, ContainerSocketing.yCent - 11, 0xAA0000);
+                this.fontRenderer.drawString(noSockets, SocketingLogic.CENTER_X + 8 - this.fontRenderer.getStringWidth(noSockets) / 2, SocketingLogic.CENTER_Y - 11, 0xAA0000);
             }
         }
     }
 
     private void drawSocketCircuit(int socketCount, double angleIncr, float partialTicks) {
-        int xCenter = this.guiLeft + ContainerSocketing.xCent + 8;
-        int yCenter = this.guiTop + ContainerSocketing.yCent + 8;
-        double radius = ContainerSocketing.radius;
+        int xCenter = this.guiLeft + SocketingLogic.CENTER_X + 8;
+        int yCenter = this.guiTop + SocketingLogic.CENTER_Y + 8;
+        double radius = SocketingLogic.RADIUS;
         double time = this.mc.world.getTotalWorldTime() + partialTicks;
         double circleRadius = radius + CIRCUIT_CIRCLE_OUTSET;
         int circleSteps = (int)Math.ceil(2.0D * Math.PI * circleRadius * 2.0D);
@@ -166,7 +167,7 @@ public class GuiSocketing extends GuiContainer {
             return;
         }
         double distance = Math.sqrt(xOffset * xOffset + yOffset * yOffset);
-        double phase = 2.0D * Math.PI * (time / CIRCUIT_PULSE_TICKS - distance / ContainerSocketing.radius);
+        double phase = 2.0D * Math.PI * (time / CIRCUIT_PULSE_TICKS - distance / SocketingLogic.RADIUS);
         double position = (0.5D + 0.5D * Math.sin(phase)) * (CIRCUIT_COLORS.length - 1);
         int index = Math.min((int)position, CIRCUIT_COLORS.length - 2);
         double blend = position - index;
@@ -201,16 +202,16 @@ public class GuiSocketing extends GuiContainer {
         this.drawSocketCircuit(socketCount, angleIncr, partialTicks);
         
         if(socketCount > 0) {
-            int xCent = ContainerSocketing.xCent - 1;
-            int yCent = ContainerSocketing.yCent - 1;
+            int xCent = SocketingLogic.CENTER_X - 1;
+            int yCent = SocketingLogic.CENTER_Y - 1;
             
             ItemStack cursorStack = this.playerInventory.getItemStack();
             GemType gemType = SocketedUtil.getGemTypeFromItemStack(cursorStack);
             for(int socketIndex = 0; socketIndex < socketCount; socketIndex++) {
                 GenericSocket socket = itemSockets.getSocketAt(socketIndex);
                 if(socket == null) continue;
-                int x = this.guiLeft + xCent + (int)(ContainerSocketing.radius * Math.sin(socketIndex * angleIncr));
-                int y = this.guiTop + yCent - (int)(ContainerSocketing.radius * Math.cos(socketIndex * angleIncr));
+                int x = this.guiLeft + xCent + (int)(SocketingLogic.RADIUS * Math.sin(socketIndex * angleIncr));
+                int y = this.guiTop + yCent - (int)(SocketingLogic.RADIUS * Math.cos(socketIndex * angleIncr));
                 
                 this.mc.getTextureManager().bindTexture(socket.getSocketTexture());
                 if(socket.isEmpty()) {
