@@ -57,7 +57,7 @@ public class ContainerSocketing extends Container {
 
     @Override
     public boolean canInteractWith(@Nonnull EntityPlayer playerIn) {
-        return this.world.getBlockState(this.pos).getBlock() == ModBlocks.SOCKETING_BENCH &&
+        return this.world.getBlockState(this.pos).getBlock() == ModBlocks.SOCKETING_BENCH.get() &&
                playerIn.getDistanceSq(this.pos.getX() + 0.5D, this.pos.getY() + 0.5D, this.pos.getZ() + 0.5D) <= 64.0D;
     }
 

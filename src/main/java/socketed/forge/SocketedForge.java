@@ -3,6 +3,7 @@ package socketed.forge;
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.crafting.IRecipe;
+import net.minecraft.world.storage.loot.functions.LootFunction;
 import net.minecraft.world.storage.loot.functions.LootFunctionManager;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegistryEvent;
@@ -13,8 +14,8 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
-import socketed.api.common.effectscache.EffectsCacheHandler;
-import socketed.api.common.socketable.SocketableHandler;
+import net.minecraftforge.registries.IForgeRegistry;
+import net.minecraftforge.registries.IForgeRegistryEntry;
 import socketed.common.command.AddSocketCommand;
 import socketed.common.compat.CompatUtil;
 import socketed.SocketedCommon;
@@ -24,8 +25,10 @@ import socketed.forge.container.GuiHandlerSocketing;
 import socketed.common.init.ModBlocks;
 import socketed.common.init.ModItems;
 import socketed.common.init.ModRecipes;
-import socketed.common.loot.LootFunctionAddSocketsRandomly;
-import socketed.common.loot.LootFunctionSetSockets;
+import socketed.common.init.ModLootFunctions;
+import socketed.common.init.RegistryEntry;
+
+import java.util.List;
 
 @Mod(modid = SocketedCommon.MODID, name = SocketedCommon.MODNAME, version = SocketedCommon.VERSION)
 public class SocketedForge {
@@ -38,8 +41,9 @@ public class SocketedForge {
         SocketedCommon.preInit();
 
 
-        LootFunctionManager.registerFunction(new LootFunctionSetSockets.Serializer());
-        LootFunctionManager.registerFunction(new LootFunctionAddSocketsRandomly.Serializer());
+        for(RegistryEntry<? extends LootFunction.Serializer<?>> entry : ModLootFunctions.getEntries()) {
+            LootFunctionManager.registerFunction(entry.create());
+        }
 
         NetworkRegistry.INSTANCE.registerGuiHandler(instance, new GuiHandlerSocketing());
 
@@ -67,24 +71,32 @@ public class SocketedForge {
 
         @SubscribeEvent
         public static void registerItems(RegistryEvent.Register<Item> event) {
-            ModItems.registerItems(event.getRegistry());
+            register(event.getRegistry(), ModItems.getEntries());
         }
 
         @SubscribeEvent
         public static void registerBlocks(RegistryEvent.Register<Block> event) {
-            ModBlocks.registerBlocks(event.getRegistry());
+            register(event.getRegistry(), ModBlocks.getEntries());
         }
 
         @SubscribeEvent
         public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
-            ModRecipes.registerRecipes(event.getRegistry());
+            register(event.getRegistry(), ModRecipes.getEntries());
+        }
+
+        private static <T extends IForgeRegistryEntry<T>> void register(IForgeRegistry<T> registry, List<? extends RegistryEntry<? extends T>> entries) {
+            for(RegistryEntry<? extends T> entry : entries) {
+                T object = entry.create();
+                object.setRegistryName(entry.getId());
+                registry.register(object);
+            }
         }
 
         @SubscribeEvent
         public static void onMissingBlocks(RegistryEvent.MissingMappings<Block> event) {
             for(RegistryEvent.MissingMappings.Mapping<Block> map : event.getMappings()) {
                 if(map.key.getPath().equals("socket_block"))
-                    map.remap(ModBlocks.SOCKETING_BENCH);
+                    map.remap(ModBlocks.SOCKETING_BENCH.get());
             }
         }
 
@@ -92,7 +104,7 @@ public class SocketedForge {
         public static void onMissingItems(RegistryEvent.MissingMappings<Item> event) {
             for(RegistryEvent.MissingMappings.Mapping<Item> map : event.getMappings()) {
                 if(map.key.getPath().equals("socket_block"))
-                    map.remap(ModItems.ITEM_SOCKET_BENCH);
+                    map.remap(ModItems.SOCKET_BENCH.get());
             }
         }
     }

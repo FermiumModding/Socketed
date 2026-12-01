@@ -26,7 +26,6 @@ public class BlockSocketing extends Block {
     public BlockSocketing(String name) {
         super(Material.WOOD);
         this.setCreativeTab(CreativeTabs.MISC);
-        this.setRegistryName(SocketedCommon.MODID, name);
         this.setTranslationKey(SocketedCommon.MODID + "." + name);
         this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
     }

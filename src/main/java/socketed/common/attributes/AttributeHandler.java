@@ -1,6 +1,7 @@
 package socketed.common.attributes;
 
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.ai.attributes.IAttribute;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -13,9 +14,9 @@ import javax.annotation.Nullable;
 public class AttributeHandler {
 
     public static void registerPlayerAttributes(EntityPlayer player) {
-        player.getAttributeMap().registerAttribute(SocketedAttributes.DURABILITY);
-        player.getAttributeMap().registerAttribute(SocketedAttributes.XP);
-        player.getAttributeMap().registerAttribute(SocketedAttributes.TRADECOST);
+        for(IAttribute attribute : SocketedAttributes.getAll()) {
+            player.getAttributeMap().registerAttribute(attribute);
+        }
     }
 
     /**
@@ -26,7 +27,7 @@ public class AttributeHandler {
         if(victim == null) return amount;
         if(amount <= 0) return amount;
 
-        IAttributeInstance xpAttribute = player.getEntityAttribute(SocketedAttributes.XP);
+        IAttributeInstance xpAttribute = player.getEntityAttribute(SocketedAttributes.experience());
         if(xpAttribute == null) return amount;
         xpAttribute.setBaseValue(amount);
         double value = xpAttribute.getAttributeValue();
@@ -44,7 +45,7 @@ public class AttributeHandler {
         if(player.world.isRemote) return; //why does this even run on client every single tick breh
         if (trades == null) return;
 
-        IAttributeInstance tradeAttribute = player.getEntityAttribute(SocketedAttributes.TRADECOST);
+        IAttributeInstance tradeAttribute = player.getEntityAttribute(SocketedAttributes.tradeCost());
         if(tradeAttribute == null || tradeAttribute.getModifiers().isEmpty()) return;
 
         for (int i = 0; i < trades.size(); i++) {

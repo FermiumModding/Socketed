@@ -19,7 +19,6 @@ public class ItemSocketGeneric extends Item {
 	
 	public ItemSocketGeneric(String name) {
 		super();
-		this.setRegistryName(SocketedCommon.MODID + ":" + name);
 		this.setTranslationKey(SocketedCommon.MODID + "." + name);
 		this.setCreativeTab(CreativeTabs.MISC);
 		this.setMaxStackSize(1);

@@ -18,10 +18,10 @@ public class ModelRegistrationHandler {
 
     @SubscribeEvent
     public static void registerItemModels(ModelRegistryEvent event) {
-        for(ItemSocketGeneric socket : ModItems.socketItems) {
+        for(ItemSocketGeneric socket : ModItems.getSocketItems()) {
             registerItemModel(socket);
         }
-        registerItemModel(ModItems.ITEM_SOCKET_BENCH);
+        registerItemModel(ModItems.SOCKET_BENCH.get());
     }
 
     private static void registerItemModel(Item item) {

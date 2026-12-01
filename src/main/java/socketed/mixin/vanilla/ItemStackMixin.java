@@ -80,7 +80,7 @@ public abstract class ItemStackMixin implements ISocketableHolder {
         if(player == null) return amount;
         if(!this.isItemStackDamageable()) return amount;
         
-        IAttributeInstance instance = player.getAttributeMap().getAttributeInstance(SocketedAttributes.DURABILITY);
+        IAttributeInstance instance = player.getAttributeMap().getAttributeInstance(SocketedAttributes.durability());
         if(instance == null) return amount;
         
         float durabilityAttribute = (float)instance.getAttributeValue();
