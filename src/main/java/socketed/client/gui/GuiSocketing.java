@@ -18,8 +18,8 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
 import socketed.SocketedCommon;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.common.container.ContainerSocketing;
 import socketed.common.container.SocketingLogic;
 import socketed.api.socket.GenericSocket;
@@ -69,7 +69,7 @@ public class GuiSocketing extends GuiContainer {
             else if(slot instanceof ContainerSocketing.SlotGem) {
                 ItemStack socketable = this.inventorySlots.getSlot(0).getStack();
                 if(!socketable.isEmpty()) {
-                    ICapabilitySocketable itemSockets = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+                    ISocketable itemSockets = SocketableHandler.get(socketable);
                     if(itemSockets != null && itemSockets.getSocketCount() > 0) {
                         GenericSocket socket = itemSockets.getSocketAt(slot.getSlotIndex() - 1);
                         if(socket != null) {
@@ -88,7 +88,7 @@ public class GuiSocketing extends GuiContainer {
 
         ItemStack socketable = this.inventorySlots.getSlot(0).getStack();
         if(!socketable.isEmpty()) {
-            ICapabilitySocketable itemSockets = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+            ISocketable itemSockets = SocketableHandler.get(socketable);
             if(itemSockets != null && itemSockets.getSocketCount() == 0) {
                 String noSockets = I18n.format("socketed.socketinggui.nosockets");
                 this.fontRenderer.drawString(noSockets, SocketingLogic.CENTER_X + 8 - this.fontRenderer.getStringWidth(noSockets) / 2, SocketingLogic.CENTER_Y - 11, 0xAA0000);
@@ -194,7 +194,7 @@ public class GuiSocketing extends GuiContainer {
         this.drawTexturedModalRect(this.guiLeft, this.guiTop, 0, 0, this.xSize, this.ySize);
 
         ItemStack socketable = this.inventorySlots.getSlot(0).getStack();
-        ICapabilitySocketable itemSockets = socketable.isEmpty() ? null : socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable itemSockets = socketable.isEmpty() ? null : SocketableHandler.get(socketable);
         int socketCount = itemSockets == null ? 0 : itemSockets.getSocketCount();
         double angleIncr = 2.0D * Math.PI / Math.max(1, socketCount);
         

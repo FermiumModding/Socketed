@@ -10,8 +10,8 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.storage.loot.LootContext;
 import net.minecraft.world.storage.loot.conditions.LootCondition;
 import net.minecraft.world.storage.loot.functions.LootFunction;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.api.socket.TieredSocket;
 
 import javax.annotation.Nonnull;
@@ -31,7 +31,7 @@ public class LootFunctionSetSockets extends LootFunction {
     @Nonnull
     public ItemStack apply(@Nonnull ItemStack stack, @Nonnull Random rand, @Nonnull LootContext context) {
         if(stack.isEmpty() || stack.getMaxStackSize() > 1) return stack;
-        ICapabilitySocketable cap = stack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable cap = SocketableHandler.get(stack);
         if(cap != null) {
             for(int tier : socketTiers) {
                 cap.addSocket(new TieredSocket(tier));

@@ -1,6 +1,5 @@
-package socketed.api.common.capabilities.socketable;
+package socketed.api.common.socketable;
 
-import net.minecraft.nbt.NBTTagCompound;
 import socketed.api.socket.GenericSocket;
 import socketed.api.socket.gem.GemCombinationInstance;
 import socketed.api.socket.gem.GemInstance;
@@ -12,7 +11,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public interface ICapabilitySocketable {
+public interface ISocketable {
     
     // -----     SOCKET SECTION     -----
     // ----------------------------------
@@ -23,7 +22,7 @@ public interface ICapabilitySocketable {
     int getSocketCount();
     
     /**
-     * @return the ordered list of sockets this item has
+     * @return the ordered list of sockets this item has, read only, change sockets through this interface so changes are saved to the ItemStack
      */
     @Nonnull
     List<GenericSocket> getSockets();
@@ -40,12 +39,6 @@ public interface ICapabilitySocketable {
     void addSocket(GenericSocket socket);
 
     /**
-     * Creates and adds a socket instance inheriting from GenericSocket, built with the given nbt tags
-     * @return true if successful
-     */
-    void addSocketFromNBT(String socketType, NBTTagCompound tags);
-
-    /**
      * Replaces the socket at the specified position with the supplied socket
      * Does not change socket count, use setSocketCount for that
      * Will attempt to place the existing gem into the new socket if the new socket accepts it
@@ -53,6 +46,18 @@ public interface ICapabilitySocketable {
      */
     @Nullable
     GemInstance replaceSocketAt(GenericSocket socket, int socketIndex);
+
+    /**
+     * Sets whether the socket at the specified index is locked, locked sockets do not allow gems to be removed
+     * @return false if there is no socket at the index
+     */
+    boolean setSocketLocked(int socketIndex, boolean locked);
+
+    /**
+     * Sets whether the socket at the specified index is disabled, disabled sockets have no effects
+     * @return false if there is no socket at the index
+     */
+    boolean setSocketDisabled(int socketIndex, boolean disabled);
     
     
     // -----     GEM SECTION     -----
@@ -149,32 +154,7 @@ public interface ICapabilitySocketable {
     List<GemCombinationInstance> getGemCombinations();
 
     /**
-     * Adds a gem combination from NBT to this item (quick write without check)
-     */
-    void addCombinationFromNBT(NBTTagCompound nbt);
-
-    /**
-     * Refreshes the gem combinations when gems are added/removed
+     * Refreshes the gem combinations when gems are added/removed, and saves the result to the ItemStack
      */
     void refreshCombinations();
-    
-    /**
-     * Resets this capability for use before reading from NBT
-     */
-    void resetCap();
-
-
-    // -----     NBT CACHE SECTION     -----
-    // -------------------------------------
-
-    /**
-     * gets cached NBT for this capability for faster item stack comparisons. Returns null if cache is invalid
-     */
-    @Nullable
-    NBTTagCompound getCachedNBT();
-
-    /**
-     * sets the cached NBT. Set to null to invalidate
-     */
-    void setCachedNBT(@Nullable NBTTagCompound nbt);
 }

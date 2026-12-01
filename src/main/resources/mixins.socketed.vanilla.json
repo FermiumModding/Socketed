@@ -11,10 +11,8 @@
     "EntityPlayerMixin",
     "EntityVillagerListEnchantedItemMixin",
     "EntityVillagerListItemMixin",
-    "ItemMixin",
     "ItemStackMixin",
-    "LootEntryItemMixin",
-    "PacketUtilMixin"
+    "LootEntryItemMixin"
   ],
   "injectors": {
     "maxShiftBy": 10

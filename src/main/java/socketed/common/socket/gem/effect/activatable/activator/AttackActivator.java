@@ -16,8 +16,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
 import socketed.api.common.effectscache.EffectsCacheHandler;
 import socketed.api.common.effectscache.IEffectsCache;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
 import socketed.api.socket.gem.effect.activatable.callback.GenericEventCallback;
@@ -168,7 +168,7 @@ public abstract class AttackActivator extends GenericActivator {
 			ItemStack weaponStack = player.getHeldItemMainhand();
 			if(weaponStack.isEmpty()) return;
 			
-			ICapabilitySocketable sockets = weaponStack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+			ISocketable sockets = SocketableHandler.get(weaponStack);
 			if(sockets == null) return;
 			
 			ISlotType attackingHand = SocketedUtil.isOffhandAttack(player) ? SocketedSlotTypes.OFFHAND : SocketedSlotTypes.MAINHAND;

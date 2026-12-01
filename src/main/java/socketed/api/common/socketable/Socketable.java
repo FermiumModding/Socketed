@@ -1,8 +1,8 @@
-package socketed.api.common.capabilities.socketable;
+package socketed.api.common.socketable;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import net.minecraft.nbt.NBTTagList;
 import socketed.common.config.SocketedConfig;
 import socketed.common.config.JsonConfig;
 import socketed.api.socket.GenericSocket;
@@ -17,22 +17,18 @@ import socketed.api.util.SocketedUtil;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class CapabilitySocketable implements ICapabilitySocketable {
+public class Socketable implements ISocketable {
 	
 	/**
 	 * Reference to the ItemStack these sockets belong to
 	 */
 	private final ItemStack itemStack;
 
-	/**
-	 * Cached NBT for more performance during itemstack comparisons, isDirty marks the cached NBT as invalid
-	 */
-	private NBTTagCompound cachedNBT;
-	
 	/**
 	 * Ordered list of sockets, default size of 0
 	 */
@@ -43,14 +39,7 @@ public class CapabilitySocketable implements ICapabilitySocketable {
 	 */
 	private final List<GemCombinationInstance> gemCombinations = new ArrayList<>();
 	
-	/**
-	 * Do not use
-	 */
-	public CapabilitySocketable() {
-		this(null);
-	}
-	
-	public CapabilitySocketable(ItemStack itemStack) {
+	public Socketable(ItemStack itemStack) {
 		this.itemStack = itemStack;
 	}
 	
@@ -62,7 +51,7 @@ public class CapabilitySocketable implements ICapabilitySocketable {
 	@Override
 	@Nonnull
 	public List<GenericSocket> getSockets() {
-		return this.sockets;
+		return Collections.unmodifiableList(this.sockets);
 	}
 	
 	@Override
@@ -87,8 +76,7 @@ public class CapabilitySocketable implements ICapabilitySocketable {
 		}
 	}
 	
-	@Override
-	public void addSocketFromNBT(String socketType, NBTTagCompound tags) {
+	private void addSocketFromNBT(String socketType, NBTTagCompound tags) {
 		if(socketType == null || socketType.isEmpty() || tags == null) return;
 		if(SocketedConfig.enchantmentLock() && this.itemStack.isItemEnchanted()) return;
 		
@@ -256,8 +244,7 @@ public class CapabilitySocketable implements ICapabilitySocketable {
 		return this.gemCombinations;
 	}
 	
-	@Override
-	public void addCombinationFromNBT(NBTTagCompound nbt) {
+	private void addCombinationFromNBT(NBTTagCompound nbt) {
 		GemCombinationInstance gemCombination = new GemCombinationInstance(nbt);
 		if(gemCombination.validate()) {
 			this.gemCombinations.add(gemCombination);
@@ -267,9 +254,11 @@ public class CapabilitySocketable implements ICapabilitySocketable {
 	
 	@Override
 	public void refreshCombinations() {
-		//mark dirty
-		this.setCachedNBT(null);
+		this.refreshCombinationsInternal();
+		this.save();
+	}
 
+	private void refreshCombinationsInternal() {
 		//Gather all gem types as strings
 		List<String> currentGemTypes = new ArrayList<>();
 		int gemCount = 0;
@@ -346,22 +335,99 @@ public class CapabilitySocketable implements ICapabilitySocketable {
 			if(socket != null) socket.setOverridden(true);
 		}
 	}
-	
+
 	@Override
-	public void resetCap() {
+	public boolean setSocketLocked(int socketIndex, boolean locked) {
+		GenericSocket socket = this.getSocketAt(socketIndex);
+		if(socket == null) return false;
+		socket.setLocked(locked);
+		this.save();
+		return true;
+	}
+
+	@Override
+	public boolean setSocketDisabled(int socketIndex, boolean disabled) {
+		GenericSocket socket = this.getSocketAt(socketIndex);
+		if(socket == null) return false;
+		socket.setDisabled(disabled);
+		//Disabled sockets don't count towards combinations
+		this.refreshCombinations();
+		return true;
+	}
+
+	//
+	// NBT
+	//
+
+	@Nonnull
+	public NBTTagCompound writeToNBT() {
+		NBTTagCompound nbt = new NBTTagCompound();
+
+		//Don't store NBT to stacks that could get sockets but don't have anything yet
+		if(!this.sockets.isEmpty()) {
+			NBTTagList socketTagList = new NBTTagList();
+			for(GenericSocket socket : this.sockets)
+				socketTagList.appendTag(socket.writeToNBT());
+			nbt.setTag("Sockets", socketTagList);
+		}
+
+		if(!this.gemCombinations.isEmpty()) {
+			NBTTagList gemCombinationTagList = new NBTTagList();
+			for(GemCombinationInstance gemCombination : this.gemCombinations)
+				gemCombinationTagList.appendTag(gemCombination.writeToNBT());
+			if(!gemCombinationTagList.isEmpty()) nbt.setTag("GemCombinations", gemCombinationTagList);
+		}
+		return nbt;
+	}
+
+	/**
+	 * Reads the sockets from the given tag, saving back to the ItemStack if reading changed them
+	 * such as from config changes, so that newly rolled values are kept
+	 */
+	void readFromNBT(NBTTagCompound tags) {
 		this.sockets.clear();
 		this.gemCombinations.clear();
-		this.cachedNBT = null;
+
+		boolean read = false;
+		if(tags.hasKey("Sockets")) {
+			NBTTagList socketsNBT = tags.getTagList("Sockets", 10);
+			for(int socketIndex = 0; socketIndex < socketsNBT.tagCount(); socketIndex++) {
+				NBTTagCompound socketNBT = socketsNBT.getCompoundTagAt(socketIndex);
+				String socketType = socketNBT.getString("SocketType");
+				this.addSocketFromNBT(socketType, socketNBT);
+				read = true;
+			}
+		}
+		if(tags.hasKey("GemCombinations")) {
+			NBTTagList combinationsNBT = tags.getTagList("GemCombinations", 10);
+			for(int combinationIndex = 0; combinationIndex < combinationsNBT.tagCount(); combinationIndex++) {
+				this.addCombinationFromNBT(combinationsNBT.getCompoundTagAt(combinationIndex));
+				read = true;
+			}
+		}
+		//Refresh combinations after reading to account for combination changes on update
+		if(read) this.refreshCombinationsInternal();
+
+		if(!this.writeToNBT().equals(tags)) this.save();
 	}
 
-	@Override
-	@Nullable
-	public NBTTagCompound getCachedNBT() {
-		return cachedNBT;
-	}
-
-	@Override
-	public void setCachedNBT(@Nullable NBTTagCompound nbt) {
-		this.cachedNBT = nbt;
+	private void save() {
+		NBTTagCompound nbt = this.writeToNBT();
+		NBTTagCompound tag = this.itemStack.getTagCompound();
+		if(nbt.isEmpty()) {
+			if(tag != null && tag.hasKey(SocketableHandler.TAG_KEY)) {
+				tag.removeTag(SocketableHandler.TAG_KEY);
+				if(tag.isEmpty()) this.itemStack.setTagCompound(null);
+			}
+			SocketableHandler.setCached(this.itemStack, this, null);
+		}
+		else {
+			if(tag == null) {
+				tag = new NBTTagCompound();
+				this.itemStack.setTagCompound(tag);
+			}
+			tag.setTag(SocketableHandler.TAG_KEY, nbt);
+			SocketableHandler.setCached(this.itemStack, this, nbt);
+		}
 	}
 }

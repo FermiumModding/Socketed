@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.common.config.SocketedConfig;
 
 @Mixin(ContainerRepair.class)
@@ -30,7 +30,7 @@ public abstract class ContainerRepairMixin {
         ItemStack output = this.outputSlot.getStackInSlot(0);
         if(output.isEmpty() || !output.isItemEnchanted()) return;
 
-        ICapabilitySocketable cap = output.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable cap = SocketableHandler.get(output);
         if(cap == null || cap.getSocketCount() <= 0) return;
 
         ItemStack input = this.inputSlots.getStackInSlot(0);

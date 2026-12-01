@@ -2,8 +2,8 @@ package socketed.common.loot;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.common.config.SocketedConfig;
 import socketed.common.config.SocketableConfig;
 import socketed.common.config.AddSocketsConfig;
@@ -17,7 +17,7 @@ public class DefaultSocketsGenerator {
 
     public static void addSockets(ItemStack stack, IItemCreationContext context) {
         if(stack == null || stack.isEmpty() || stack.getMaxStackSize() > 1) return;
-        ICapabilitySocketable itemSockets = stack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable itemSockets = SocketableHandler.get(stack);
         if(itemSockets == null) return;
         //Only add sockets to items that don't have sockets yet
         //Adding alreadyBeenChecked tag *shouldn't* be needed currently, at least not with the given contexts yet
@@ -40,7 +40,7 @@ public class DefaultSocketsGenerator {
 
     public static void addSocketsRandomly(ItemStack stack, int maxSockets, int rollAmount, float rollChance) {
         if(stack == null || stack.isEmpty() || stack.getMaxStackSize() > 1) return;
-        ICapabilitySocketable itemSockets = stack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable itemSockets = SocketableHandler.get(stack);
         if(itemSockets == null) return;
         //Only add sockets to items that don't have sockets yet
         //Adding alreadyBeenChecked tag *shouldn't* be needed currently, at least not with the given contexts yet

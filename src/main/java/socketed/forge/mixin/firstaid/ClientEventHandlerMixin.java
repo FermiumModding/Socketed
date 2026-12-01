@@ -12,8 +12,8 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.api.util.SocketedUtil;
 import socketed.common.socket.gem.effect.AttributeGemEffect;
 
@@ -32,7 +32,7 @@ public abstract class ClientEventHandlerMixin {
             remap = false
     )
     private static void socketed_firstAidClientEventHandler_tooltipItems(ItemTooltipEvent event, CallbackInfo ci, @Local ItemStack stack, @Local ItemArmor armor, @Local List<String> tooltip){
-        ICapabilitySocketable sockets = stack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable sockets = SocketableHandler.get(stack);
         if(sockets == null) return;
 
         SocketedUtil.filterForEffectType(sockets.getAllPossibleEffects(), AttributeGemEffect.class)

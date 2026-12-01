@@ -3,8 +3,8 @@ package socketed.common.command;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.MathHelper;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.api.socket.GenericSocket;
 import socketed.api.socket.TieredSocket;
 import socketed.client.SocketedClient;
@@ -26,7 +26,7 @@ public abstract class SocketCommandLogic {
     public static final List<String> SOCKET_TYPES = Arrays.asList(TIERED, GENERIC);
 
     public static String add(ItemStack stack, String type, @Nullable Integer tierArg) throws SocketCommandException {
-        ICapabilitySocketable cap = getSockets(stack);
+        ISocketable cap = getSockets(stack);
         int previousCount = cap.getSocketCount();
         int tier = clampTier(tierArg);
         cap.addSocket(createSocket(type, tier));
@@ -35,7 +35,7 @@ public abstract class SocketCommandLogic {
     }
 
     public static String replace(ItemStack stack, int index, String type, @Nullable Integer tierArg) throws SocketCommandException {
-        ICapabilitySocketable cap = getSockets(stack);
+        ISocketable cap = getSockets(stack);
         getSocket(cap, index);
         int tier = clampTier(tierArg);
         cap.replaceSocketAt(createSocket(type, tier), index);
@@ -43,18 +43,16 @@ public abstract class SocketCommandLogic {
     }
 
     public static String toggleLocked(ItemStack stack, int index) throws SocketCommandException {
-        ICapabilitySocketable cap = getSockets(stack);
+        ISocketable cap = getSockets(stack);
         GenericSocket socket = getSocket(cap, index);
-        socket.setLocked(!socket.isLocked());
-        cap.setCachedNBT(null); //mark dirty
+        cap.setSocketLocked(index, !socket.isLocked());
         return "Toggled locked at index " + index;
     }
 
     public static String toggleDisabled(ItemStack stack, int index) throws SocketCommandException {
-        ICapabilitySocketable cap = getSockets(stack);
+        ISocketable cap = getSockets(stack);
         GenericSocket socket = getSocket(cap, index);
-        socket.setDisabled(!socket.isDisabled());
-        cap.setCachedNBT(null); //mark dirty
+        cap.setSocketDisabled(index, !socket.isDisabled());
         return "Toggled disabled at index " + index;
     }
 
@@ -77,7 +75,7 @@ public abstract class SocketCommandLogic {
     }
 
     public static boolean isSocketable(ItemStack stack) {
-        return stack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null) != null;
+        return SocketableHandler.get(stack) != null;
     }
 
     public static List<Integer> getTierSuggestions() {
@@ -85,18 +83,18 @@ public abstract class SocketCommandLogic {
     }
 
     public static List<Integer> getIndexSuggestions(ItemStack stack) {
-        ICapabilitySocketable cap = stack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable cap = SocketableHandler.get(stack);
         if(cap == null) return Collections.emptyList();
         return IntStream.range(0, cap.getSockets().size()).boxed().collect(Collectors.toList());
     }
 
-    private static ICapabilitySocketable getSockets(ItemStack stack) throws SocketCommandException {
-        ICapabilitySocketable cap = stack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+    private static ISocketable getSockets(ItemStack stack) throws SocketCommandException {
+        ISocketable cap = SocketableHandler.get(stack);
         if(cap == null) throw new SocketCommandException("Invalid command usage, Item not Socketable");
         return cap;
     }
 
-    private static GenericSocket getSocket(ICapabilitySocketable cap, int index) throws SocketCommandException {
+    private static GenericSocket getSocket(ISocketable cap, int index) throws SocketCommandException {
         GenericSocket socket = cap.getSocketAt(index);
         if(socket == null) throw new SocketCommandException("Invalid command usage, specified index has no socket");
         return socket;

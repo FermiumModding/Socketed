@@ -10,15 +10,20 @@ import net.minecraft.entity.ai.attributes.IAttributeInstance;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import socketed.common.attributes.SocketedAttributes;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.ISocketable;
+import socketed.api.common.socketable.ISocketableHolder;
+import socketed.api.common.socketable.Socketable;
+import socketed.api.common.socketable.SocketableHandler;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
@@ -29,7 +34,39 @@ import java.util.List;
 import java.util.Random;
 
 @Mixin(ItemStack.class)
-public abstract class ItemStackMixin {
+public abstract class ItemStackMixin implements ISocketableHolder {
+
+    @Unique
+    private Socketable socketed$socketable = null;
+    @Unique
+    private NBTTagCompound socketed$socketableSource = null;
+
+    @Override
+    public Socketable socketed$getSocketable() {
+        return this.socketed$socketable;
+    }
+
+    @Override
+    public NBTTagCompound socketed$getSocketableSource() {
+        return this.socketed$socketableSource;
+    }
+
+    @Override
+    public void socketed$setSocketable(Socketable socketable, NBTTagCompound source) {
+        this.socketed$socketable = socketable;
+        this.socketed$socketableSource = source;
+    }
+
+    /**
+     * Moves sockets saved as a Forge capability by older versions into the ItemStack tag
+     */
+    @Inject(
+            method = "<init>(Lnet/minecraft/nbt/NBTTagCompound;)V",
+            at = @At("RETURN")
+    )
+    private void socketed_vanillaItemStack_init(NBTTagCompound compound, CallbackInfo ci) {
+        SocketableHandler.migrateLegacyCapability((ItemStack)(Object)this, compound);
+    }
     
     @Shadow public abstract boolean isItemStackDamageable();
     @Shadow public abstract int getMaxDamage();
@@ -89,7 +126,7 @@ public abstract class ItemStackMixin {
         EntityEquipmentSlot defaultSlot = EntityLiving.getSlotForItemStack(stack);
         if(defaultSlot != slot) return original;
 
-        ICapabilitySocketable cap = stack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable cap = SocketableHandler.get(stack);
         if(cap == null || cap.getGemCount() <= 0) return original;
 
         Multimap<String, AttributeModifier> modified = HashMultimap.create(original);
@@ -116,7 +153,7 @@ public abstract class ItemStackMixin {
     private void socketed_vanillaItemStack_isItemEnchantable(CallbackInfoReturnable<Boolean> cir) {
         if(SocketedConfig.enchantmentLock()) {
             if(((ItemStack)(Object)this).getMaxStackSize() == 1) {
-                ICapabilitySocketable cap = ((ItemStack)(Object)this).getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+                ISocketable cap = SocketableHandler.get((ItemStack)(Object)this);
                 if(cap != null && cap.getSocketCount() > 0) {
                     cir.setReturnValue(false);
                 }

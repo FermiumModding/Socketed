@@ -1,8 +1,8 @@
 package socketed.common.container;
 
 import net.minecraft.item.ItemStack;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.api.socket.GenericSocket;
 import socketed.api.socket.gem.GemInstance;
 
@@ -16,12 +16,12 @@ public abstract class SocketingLogic {
     public static final double RADIUS = 45.;
 
     public static boolean isSocketable(ItemStack stack) {
-        return stack.hasCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        return (SocketableHandler.get(stack) != null);
     }
 
     public static int getSocketCount(ItemStack socketable) {
         if(socketable.isEmpty()) return 0;
-        ICapabilitySocketable cap = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable cap = SocketableHandler.get(socketable);
         return cap == null ? 0 : cap.getSocketCount();
     }
 
@@ -31,7 +31,7 @@ public abstract class SocketingLogic {
     public static List<ItemStack> getGemStacks(ItemStack socketable) {
         List<ItemStack> stacks = new ArrayList<>();
         if(socketable.isEmpty()) return stacks;
-        ICapabilitySocketable cap = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable cap = SocketableHandler.get(socketable);
         if(cap == null) return stacks;
         for(int i = 0; i < cap.getSocketCount(); i++) {
             GemInstance gem = cap.getGemAt(i);
@@ -53,7 +53,7 @@ public abstract class SocketingLogic {
     public static boolean canInsertGem(ItemStack socketable, int socketIndex, ItemStack gemStack) {
         if(socketable.isEmpty()) return false;
 
-        ICapabilitySocketable cap = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable cap = SocketableHandler.get(socketable);
         if(cap == null) return false;
         if(cap.getSocketCount() <= socketIndex) return false;
 
@@ -71,7 +71,7 @@ public abstract class SocketingLogic {
     public static boolean canRemoveGem(ItemStack socketable, int socketIndex) {
         if(socketable.isEmpty()) return false;
 
-        ICapabilitySocketable cap = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable cap = SocketableHandler.get(socketable);
         if(cap == null) return false;
 
         GenericSocket socket = cap.getSocketAt(socketIndex);
@@ -84,7 +84,7 @@ public abstract class SocketingLogic {
      */
     public static void applyGemSlot(ItemStack socketable, int socketIndex, ItemStack gemStack) {
         if(socketable.isEmpty()) return;
-        ICapabilitySocketable cap = socketable.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable cap = SocketableHandler.get(socketable);
         if(cap == null) return;
         if(!gemStack.isEmpty()) {
             GemInstance current = cap.getGemAt(socketIndex);

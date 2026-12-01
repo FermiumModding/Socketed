@@ -3,8 +3,8 @@ package socketed.api.common.effectscache;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
@@ -43,12 +43,11 @@ public abstract class EffectsCacheHandler {
         IEffectsCache cachedEffects = get(player);
         if(cachedEffects == null) return;
 
-        ICapabilitySocketable capOld = stackOld.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
-        ICapabilitySocketable capNew = stackNew.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable capOld = SocketableHandler.get(stackOld);
+        ISocketable capNew = SocketableHandler.get(stackNew);
 
         //This event also fires for changes such as durability loss, don't remove and reapply effects if the sockets are the same
-        if(capOld != null && capNew != null && stackOld.getItem() == stackNew.getItem() &&
-           CapabilitySocketableHandler.CAP_SOCKETABLE.writeNBT(capOld, null).equals(CapabilitySocketableHandler.CAP_SOCKETABLE.writeNBT(capNew, null))) return;
+        if(stackOld.getItem() == stackNew.getItem() && SocketableHandler.haveSameSockets(stackOld, stackNew)) return;
 
         //Remove all modifiers that were from removed item
         if(capOld != null) {

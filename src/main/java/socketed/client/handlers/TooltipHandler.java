@@ -15,8 +15,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import socketed.api.socket.gem.effect.slot.ISlotType;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.api.socket.gem.GemCombinationInstance;
 import socketed.api.socket.gem.GemCombinationType;
 import socketed.api.socket.gem.GemInstance;
@@ -42,7 +42,7 @@ public class TooltipHandler {
         
         if(!SocketedUtil.hasCompletedLoading(true)) return;
         
-        ICapabilitySocketable sockets = stack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable sockets = SocketableHandler.get(stack);
         GemType gemType = null;
         if(sockets == null) gemType = SocketedUtil.getGemTypeFromItemStack(stack);
         if(sockets == null && gemType == null) return;

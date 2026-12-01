@@ -1,8 +1,8 @@
 package socketed.common.recipe;
 
 import net.minecraft.item.ItemStack;
-import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
-import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
+import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.common.socketable.ISocketable;
 import socketed.api.socket.GenericSocket;
 import socketed.common.config.SocketedConfig;
 import socketed.common.item.ItemSocketGeneric;
@@ -29,7 +29,7 @@ public abstract class SocketAddRecipeLogic {
 
             if(itemStack.getItem() instanceof ItemSocketGeneric) socketSlot = i;
             else if(itemStack.getMaxStackSize() == 1) {
-                ICapabilitySocketable cap = itemStack.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+                ISocketable cap = SocketableHandler.get(itemStack);
                 boolean locked = SocketedConfig.enchantmentLock() && itemStack.isItemEnchanted();
                 if(cap != null && !locked && cap.getSocketCount() < SocketedConfig.maxSockets()) itemSlot = i;
                 else return null;
@@ -45,7 +45,7 @@ public abstract class SocketAddRecipeLogic {
      */
     public static ItemStack craft(ItemStack socketable, ItemStack socketItemStack) {
         ItemStack output = socketable.copy();
-        ICapabilitySocketable cap = output.getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
+        ISocketable cap = SocketableHandler.get(output);
         //Check not needed, but for sanity
         if(cap == null) return ItemStack.EMPTY;
 
