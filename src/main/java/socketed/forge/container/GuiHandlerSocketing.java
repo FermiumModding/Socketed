@@ -1,10 +1,11 @@
-package socketed.common.container;
+package socketed.forge.container;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.network.IGuiHandler;
 import socketed.client.gui.GuiSocketing;
+import socketed.common.container.ContainerSocketing;
 
 import javax.annotation.Nullable;
 

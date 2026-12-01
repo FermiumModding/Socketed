@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "socketed.mixin.firstaid",
+  "package": "socketed.forge.mixin.firstaid",
   "refmap": "mixins.socketed.refmap.json",
   "compatibilityLevel": "JAVA_8",
   "target": "@env(DEFAULT)",

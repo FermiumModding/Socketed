@@ -15,7 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import socketed.Socketed;
+import socketed.platform.Services;
 import socketed.SocketedCommon;
 
 import javax.annotation.Nonnull;
@@ -35,7 +35,7 @@ public class BlockSocketing extends Block {
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state, EntityPlayer playerIn, EnumHand hand, EnumFacing facing, float hitX, float hitY, float hitZ) {
         if (world.isRemote) return true;
 
-        playerIn.openGui(Socketed.instance,0,world,pos.getX(),pos.getY(), pos.getZ());
+        Services.PLATFORM.openSocketingGui(playerIn, world, pos);
         return true;
     }
 

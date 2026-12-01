@@ -1,8 +1,11 @@
 package socketed.platform.services;
 
 import net.minecraft.entity.ai.attributes.IAttribute;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 import java.io.File;
@@ -54,4 +57,6 @@ public interface IPlatformHelper {
      */
     @Nullable
     IAttribute getReachAttribute();
+
+    void openSocketingGui(EntityPlayer player, World world, BlockPos pos);
 }

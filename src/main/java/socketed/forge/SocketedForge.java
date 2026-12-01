@@ -1,4 +1,4 @@
-package socketed;
+package socketed.forge;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
@@ -17,9 +17,10 @@ import socketed.api.common.capabilities.effectscache.CapabilityEffectsCacheHandl
 import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
 import socketed.common.command.AddSocketCommand;
 import socketed.common.compat.CompatUtil;
-import socketed.common.compat.FirstAidCompat;
-import socketed.common.compat.RLCombatCompat;
-import socketed.common.container.GuiHandlerSocketing;
+import socketed.SocketedCommon;
+import socketed.forge.compat.FirstAidCompat;
+import socketed.forge.compat.RLCombatCompat;
+import socketed.forge.container.GuiHandlerSocketing;
 import socketed.common.init.ModBlocks;
 import socketed.common.init.ModItems;
 import socketed.common.init.ModRecipes;
@@ -27,10 +28,10 @@ import socketed.common.loot.LootFunctionAddSocketsRandomly;
 import socketed.common.loot.LootFunctionSetSockets;
 
 @Mod(modid = SocketedCommon.MODID, name = SocketedCommon.MODNAME, version = SocketedCommon.VERSION)
-public class Socketed {
+public class SocketedForge {
 
     @Mod.Instance(SocketedCommon.MODID)
-    public static Socketed instance;
+    public static SocketedForge instance;
 
     @Mod.EventHandler
     public static void preInit(FMLPreInitializationEvent event) {

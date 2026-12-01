@@ -1,4 +1,4 @@
-package socketed.mixin.firstaid;
+package socketed.forge.mixin.firstaid;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

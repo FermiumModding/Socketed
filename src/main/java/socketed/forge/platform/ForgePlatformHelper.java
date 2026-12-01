@@ -5,9 +5,12 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.launchwrapper.Launch;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.fml.relauncher.FMLLaunchHandler;
+import socketed.forge.SocketedForge;
 import socketed.platform.services.IPlatformHelper;
 
 import javax.annotation.Nullable;
@@ -57,5 +60,10 @@ public class ForgePlatformHelper implements IPlatformHelper {
     @Override
     public IAttribute getReachAttribute() {
         return EntityPlayer.REACH_DISTANCE;
+    }
+
+    @Override
+    public void openSocketingGui(EntityPlayer player, World world, BlockPos pos) {
+        player.openGui(SocketedForge.instance, 0, world, pos.getX(), pos.getY(), pos.getZ());
     }
 }

@@ -275,6 +275,33 @@ public abstract class SocketedUtil {
         recordedStrengths.put(player, new RecordedStrength(strength, player.ticksExisted));
     }
 
+    private static final Map<EntityPlayer, RecordedHand> recordedHands = new WeakHashMap<>();
+
+    /**
+     * @return true if the player's last recorded attack this tick was made with the offhand
+     */
+    public static boolean isOffhandAttack(EntityPlayer player) {
+        RecordedHand recorded = recordedHands.get(player);
+        return recorded != null && recorded.tick == player.ticksExisted && recorded.offhand;
+    }
+
+    /**
+     * Records the hand used for the player's attack this tick
+     */
+    public static void recordAttackHand(EntityPlayer player, boolean offhand) {
+        recordedHands.put(player, new RecordedHand(offhand, player.ticksExisted));
+    }
+
+    private static class RecordedHand {
+        private final boolean offhand;
+        private final int tick;
+
+        private RecordedHand(boolean offhand, int tick) {
+            this.offhand = offhand;
+            this.tick = tick;
+        }
+    }
+
     private static class RecordedStrength {
         private final float strength;
         private final int tick;

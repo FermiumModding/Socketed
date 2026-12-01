@@ -5,7 +5,6 @@ import net.minecraftforge.common.config.ConfigManager;
 import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import socketed.Socketed;
 import socketed.SocketedCommon;
 import socketed.common.config.SocketedConfig;
 

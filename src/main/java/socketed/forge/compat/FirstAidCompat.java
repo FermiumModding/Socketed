@@ -1,4 +1,4 @@
-package socketed.common.compat;
+package socketed.forge.compat;
 
 import ichttt.mods.firstaid.api.damagesystem.AbstractDamageablePart;
 import ichttt.mods.firstaid.api.damagesystem.AbstractPlayerDamageModel;

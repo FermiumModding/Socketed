@@ -1,4 +1,4 @@
-package socketed.mixin.firstaid;
+package socketed.forge.mixin.firstaid;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import ichttt.mods.firstaid.client.ClientEventHandler;

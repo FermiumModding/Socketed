@@ -6,7 +6,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import net.minecraft.nbt.NBTTagCompound;
-import socketed.Socketed;
 import socketed.SocketedCommon;
 import socketed.api.socket.GenericSocket;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;

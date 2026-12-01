@@ -1,4 +1,4 @@
-package socketed;
+package socketed.forge;
 
 import fermiumbooter.FermiumRegistryAPI;
 import net.minecraftforge.fml.common.Loader;
@@ -8,9 +8,9 @@ import org.spongepowered.asm.launch.MixinBootstrap;
 import java.util.Map;
 
 @IFMLLoadingPlugin.MCVersion("1.12.2")
-public class SocketedPlugin implements IFMLLoadingPlugin {
+public class SocketedForgePlugin implements IFMLLoadingPlugin {
 
-    public SocketedPlugin() {
+    public SocketedForgePlugin() {
         MixinBootstrap.init();
         FermiumRegistryAPI.enqueueMixin(false, "mixins.socketed.vanilla.json");
         FermiumRegistryAPI.enqueueMixin(true, "mixins.socketed.firstaid.json", () -> FermiumRegistryAPI.isModPresent("firstaid"));
