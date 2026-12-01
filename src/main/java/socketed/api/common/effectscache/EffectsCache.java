@@ -42,7 +42,9 @@ public class EffectsCache implements IEffectsCache {
 
     @Override
     public void removeEffects(List<GenericGemEffect> oldEffects) {
-        activeEffects.removeAll(oldEffects);
+        for(GenericGemEffect effect : oldEffects) {
+            removeSingle(effect);
+        }
         effectsByActivator.clear();
     }
 
@@ -54,13 +56,28 @@ public class EffectsCache implements IEffectsCache {
 
     @Override
     public void setSlotEffects(ISlotType slotType, List<GenericGemEffect> effects) {
-        List<GenericGemEffect> previousEffects = slotEffects.put(slotType, effects);
+        //Copied so later changes to the caller's list can't desync what gets removed when this slot is replaced
+        List<GenericGemEffect> previousEffects = slotEffects.put(slotType, new ArrayList<>(effects));
         if(previousEffects != null) {
             for(GenericGemEffect effect : previousEffects) {
-                activeEffects.remove(effect);
+                removeSingle(effect);
             }
         }
         activeEffects.addAll(effects);
         effectsByActivator.clear();
+    }
+
+    /**
+     * Non-instantiated effects are shared objects, so the same effect can be active multiple times from different sources
+     * such as the same gem socketed in two items, only remove a single occurrence so the other sources stay active
+     * Matched by identity so an effect overriding equals can't remove a different effect instance
+     */
+    private void removeSingle(GenericGemEffect effect) {
+        for(int i = activeEffects.size() - 1; i >= 0; i--) {
+            if(activeEffects.get(i) == effect) {
+                activeEffects.remove(i);
+                return;
+            }
+        }
     }
 }
