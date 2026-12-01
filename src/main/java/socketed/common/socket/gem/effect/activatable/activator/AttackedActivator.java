@@ -2,7 +2,7 @@ package socketed.common.socket.gem.effect.activatable.activator;
 
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.activatable.condition.GenericCondition;
 import socketed.common.compat.CompatUtil;
 
@@ -20,7 +20,7 @@ public class AttackedActivator extends AttackActivator {
 	public boolean validate() {
 		boolean valid = super.validate();
 		if(valid && this.directlyActivated && !(CompatUtil.firstaid.isLoaded() && this.eventType == EventType.DAMAGE)) {
-			Socketed.LOGGER.warn("Possible invalid " + this.getTypeName() + " Activator, directly activated requires FirstAid and the DAMAGE event type, otherwise it will never activate");
+			SocketedCommon.LOGGER.warn("Possible invalid " + this.getTypeName() + " Activator, directly activated requires FirstAid and the DAMAGE event type, otherwise it will never activate");
 		}
 		return valid;
 	}

@@ -6,7 +6,7 @@ import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.math.AxisAlignedBB;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
 import socketed.api.socket.gem.effect.activatable.callback.IEffectCallback;
 import socketed.api.socket.gem.effect.activatable.condition.GenericCondition;
@@ -61,9 +61,9 @@ public class OtherAOETarget extends GenericTarget {
 	@Override
 	public boolean validate() {
 		if(super.validate()) {
-			if(this.blockRange == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Target, block range must be defined");
-			else if(this.blockRange < 1) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Target, block range must be greater than 0");
-			else if(this.maxTargets != null && this.maxTargets < -1) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Target, max targets must be greater or equal -1");
+			if(this.blockRange == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Target, block range must be defined");
+			else if(this.blockRange < 1) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Target, block range must be greater than 0");
+			else if(this.maxTargets != null && this.maxTargets < -1) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Target, max targets must be greater or equal -1");
 			else {
 				if(this.maxTargets == null) this.maxTargets = -1;
 				return true;

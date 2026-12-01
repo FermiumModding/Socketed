@@ -8,12 +8,12 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.common.init.ModItems;
 import socketed.common.item.ItemSocketGeneric;
 
 @SideOnly(Side.CLIENT)
-@Mod.EventBusSubscriber(modid = Socketed.MODID, value = Side.CLIENT)
+@Mod.EventBusSubscriber(modid = SocketedCommon.MODID, value = Side.CLIENT)
 public class ModelRegistrationHandler {
 
     @SubscribeEvent

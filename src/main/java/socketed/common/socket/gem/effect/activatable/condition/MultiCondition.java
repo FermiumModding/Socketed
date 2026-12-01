@@ -3,7 +3,7 @@ package socketed.common.socket.gem.effect.activatable.condition;
 import com.google.gson.annotations.SerializedName;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.activatable.callback.IEffectCallback;
 import socketed.api.socket.gem.effect.activatable.condition.GenericCondition;
 
@@ -38,8 +38,8 @@ public class MultiCondition extends GenericCondition {
 	
 	@Override
 	public boolean validate() {
-		if(this.logicType == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Condition, must define logic type");
-		else if(this.conditions == null || this.conditions.isEmpty()) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Condition, must define sub-conditions");
+		if(this.logicType == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Condition, must define logic type");
+		else if(this.conditions == null || this.conditions.isEmpty()) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Condition, must define sub-conditions");
 		else {
 			for(GenericCondition condition : this.conditions)
 				if(!condition.validate())

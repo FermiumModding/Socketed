@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 
 import java.util.function.ToDoubleFunction;
 import java.util.stream.DoubleStream;
@@ -38,7 +38,7 @@ public abstract class ArmorUtilsMixin {
     private static DoubleStream socketed_firstAidArmorUtils_getValueFromAttributes(Stream<AttributeModifier> instance, ToDoubleFunction<AttributeModifier> toDoubleFunction, Operation<DoubleStream> original){
         if(!socketed$includeSocketModifiers) {
             socketed$includeSocketModifiers = true;
-            return original.call(instance.filter(mod -> !mod.getName().equals(Socketed.MODID + "GemEffect")), toDoubleFunction);
+            return original.call(instance.filter(mod -> !mod.getName().equals(SocketedCommon.MODID + "GemEffect")), toDoubleFunction);
         } else
             return original.call(instance, toDoubleFunction);
     }

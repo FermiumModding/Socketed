@@ -1,7 +1,7 @@
 package socketed.api.socket.gem.effect.activatable.condition;
 
 import com.google.gson.annotations.SerializedName;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 
 public abstract class ComparingCondition extends EntityPropertyCondition {
 	@SerializedName("Comparison Type")
@@ -16,7 +16,7 @@ public abstract class ComparingCondition extends EntityPropertyCondition {
 	@Override
 	public boolean validate() {
 		if(super.validate()) {
-			if (this.comparisonType == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Condition, must define comparison type");
+			if (this.comparisonType == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Condition, must define comparison type");
 			else return true;
 		}
 		return false;

@@ -4,7 +4,7 @@ import socketed.platform.Services;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
 import org.apache.logging.log4j.Level;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -57,7 +57,7 @@ public enum ItemMatcherType {
 					classes.add(Class.forName(className, false, ItemMatcherType.class.getClassLoader()));
 				}
 				catch(ClassNotFoundException | LinkageError e) {
-					Socketed.LOGGER.log(Level.WARN, "Could not find class for Socketable Item Type: " + className);
+					SocketedCommon.LOGGER.log(Level.WARN, "Could not find class for Socketable Item Type: " + className);
 				}
 			}
 			if(classes.isEmpty()) throw new IllegalArgumentException("no valid classes found");

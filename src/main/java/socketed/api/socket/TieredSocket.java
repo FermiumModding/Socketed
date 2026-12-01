@@ -4,7 +4,7 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.util.SocketedUtil;
 import socketed.api.socket.gem.GemInstance;
 import socketed.api.socket.gem.GemType;
@@ -77,18 +77,18 @@ public class TieredSocket extends GenericSocket {
         return nbt;
     }
     
-    protected static final ResourceLocation TIER_0_EMPTY_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_0_empty.png");
-    protected static final ResourceLocation TIER_0_FILLED_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_0_filled.png");
-    protected static final ResourceLocation TIER_1_EMPTY_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_1_empty.png");
-    protected static final ResourceLocation TIER_1_FILLED_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_1_filled.png");
-    protected static final ResourceLocation TIER_2_EMPTY_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_2_empty.png");
-    protected static final ResourceLocation TIER_2_FILLED_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_2_filled.png");
-    protected static final ResourceLocation TIER_3_EMPTY_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_3_empty.png");
-    protected static final ResourceLocation TIER_3_FILLED_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_3_filled.png");
-    protected static final ResourceLocation TIER_4_EMPTY_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_4_empty.png");
-    protected static final ResourceLocation TIER_4_FILLED_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_4_filled.png");
-    protected static final ResourceLocation TIER_5_EMPTY_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_5_empty.png");
-    protected static final ResourceLocation TIER_5_FILLED_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_tier_5_filled.png");
+    protected static final ResourceLocation TIER_0_EMPTY_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_0_empty.png");
+    protected static final ResourceLocation TIER_0_FILLED_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_0_filled.png");
+    protected static final ResourceLocation TIER_1_EMPTY_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_1_empty.png");
+    protected static final ResourceLocation TIER_1_FILLED_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_1_filled.png");
+    protected static final ResourceLocation TIER_2_EMPTY_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_2_empty.png");
+    protected static final ResourceLocation TIER_2_FILLED_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_2_filled.png");
+    protected static final ResourceLocation TIER_3_EMPTY_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_3_empty.png");
+    protected static final ResourceLocation TIER_3_FILLED_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_3_filled.png");
+    protected static final ResourceLocation TIER_4_EMPTY_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_4_empty.png");
+    protected static final ResourceLocation TIER_4_FILLED_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_4_filled.png");
+    protected static final ResourceLocation TIER_5_EMPTY_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_5_empty.png");
+    protected static final ResourceLocation TIER_5_FILLED_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_tier_5_filled.png");
     
     /**
      * @return The resourcelocation of the texture to render in the socketing gui

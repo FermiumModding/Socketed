@@ -6,9 +6,10 @@ import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.common.config.SocketedConfig;
 
-@Config(modid = Socketed.MODID, name = Socketed.MODNAME, category = "")
+@Config(modid = SocketedCommon.MODID, name = SocketedCommon.MODNAME, category = "")
 public class ForgeConfig {
 
     @Config.Name("Common")
@@ -180,13 +181,13 @@ public class ForgeConfig {
         public boolean registerSocketItems = true;
     }
 
-    @Mod.EventBusSubscriber(modid = Socketed.MODID)
+    @Mod.EventBusSubscriber(modid = SocketedCommon.MODID)
     private static class EventHandler {
 
         @SubscribeEvent
         public static void onConfigChanged(ConfigChangedEvent.OnConfigChangedEvent event) {
-            if(event.getModID().equals(Socketed.MODID)) {
-                ConfigManager.sync(Socketed.MODID, Config.Type.INSTANCE);
+            if(event.getModID().equals(SocketedCommon.MODID)) {
+                ConfigManager.sync(SocketedCommon.MODID, Config.Type.INSTANCE);
                 SocketedConfig.reset();
             }
         }

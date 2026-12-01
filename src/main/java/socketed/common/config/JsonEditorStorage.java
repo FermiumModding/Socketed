@@ -6,7 +6,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.GemCombinationType;
 import socketed.api.socket.gem.GemType;
 import socketed.api.socket.gem.effect.GenericGemEffect;
@@ -41,7 +41,7 @@ public abstract class JsonEditorStorage {
                 map.put(file.getName().substring(0, file.getName().length() - EXTENSION.length()), Files.toString(file, StandardCharsets.UTF_8));
             }
             catch(Exception e) {
-                Socketed.LOGGER.warn("Failed to read file for editor: " + file.getName() + ", " + e);
+                SocketedCommon.LOGGER.warn("Failed to read file for editor: " + file.getName() + ", " + e);
             }
         }
         return map;
@@ -79,7 +79,7 @@ public abstract class JsonEditorStorage {
             return null;
         }
         catch(Exception e) {
-            Socketed.LOGGER.error("Failed to save editor file: " + name + ", " + e);
+            SocketedCommon.LOGGER.error("Failed to save editor file: " + name + ", " + e);
             return "Failed to write file: " + e;
         }
     }

@@ -5,7 +5,7 @@ import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.GemInstance;
 import socketed.api.socket.gem.GemType;
 import socketed.api.socket.gem.effect.GenericGemEffect;
@@ -171,8 +171,8 @@ public class GenericSocket {
         return nbt;
     }
     
-    protected static final ResourceLocation GENERIC_EMPTY_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_generic_empty.png");
-    protected static final ResourceLocation GENERIC_FILLED_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socket_generic_filled.png");
+    protected static final ResourceLocation GENERIC_EMPTY_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_generic_empty.png");
+    protected static final ResourceLocation GENERIC_FILLED_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socket_generic_filled.png");
     
     /**
      * @return The resourcelocation of the texture to render in the socketing gui

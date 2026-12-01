@@ -3,7 +3,7 @@ package socketed.api.socket.gem;
 import com.google.gson.annotations.SerializedName;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.TextFormatting;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.filter.GenericFilter;
 import socketed.api.util.SocketedUtil;
@@ -126,10 +126,10 @@ public class GemType {
         //Lock tiers to what is available
         this.tier = Math.max(0, Math.min(SocketedUtil.getMaxSocketTier(), this.tier));
         
-        if(this.name == null || this.name.isEmpty()) Socketed.LOGGER.warn("Invalid Gem Type, name null or empty");
-        else if(this.displayName == null || this.displayName.isEmpty()) Socketed.LOGGER.warn("Invalid Gem Type, " + this.name + ", display name null or empty");
-        else if(this.effects == null) Socketed.LOGGER.warn("Invalid Gem Type, " + this.name + ", invalid effect list");
-        else if(this.filters == null) Socketed.LOGGER.warn("Invalid Gem Type, " + this.name + ", invalid filter list");
+        if(this.name == null || this.name.isEmpty()) SocketedCommon.LOGGER.warn("Invalid Gem Type, name null or empty");
+        else if(this.displayName == null || this.displayName.isEmpty()) SocketedCommon.LOGGER.warn("Invalid Gem Type, " + this.name + ", display name null or empty");
+        else if(this.effects == null) SocketedCommon.LOGGER.warn("Invalid Gem Type, " + this.name + ", invalid effect list");
+        else if(this.filters == null) SocketedCommon.LOGGER.warn("Invalid Gem Type, " + this.name + ", invalid filter list");
         else {
             List<GenericGemEffect> validEffects = new ArrayList<>();
             for(GenericGemEffect effect : this.effects) {
@@ -147,10 +147,10 @@ public class GemType {
             this.filters = validFilters;
             int validFiltersSize = this.filters.size();
             
-            if(validEffectsSize == 0) Socketed.LOGGER.warn("Invalid Gem Type, " + this.name + ", no valid effects");
-            else if(validFiltersSize == 0) Socketed.LOGGER.warn("Invalid Gem Type, " + this.name + ", no valid filters");
+            if(validEffectsSize == 0) SocketedCommon.LOGGER.warn("Invalid Gem Type, " + this.name + ", no valid effects");
+            else if(validFiltersSize == 0) SocketedCommon.LOGGER.warn("Invalid Gem Type, " + this.name + ", no valid filters");
             else {
-                Socketed.LOGGER.info("Gem Type Validating, Name: " + this.name +
+                SocketedCommon.LOGGER.info("Gem Type Validating, Name: " + this.name +
                                              ", Display Name: " + this.displayName +
                                              ", Tier: " + this.tier +
                                              ", Color: " + this.color.name() +
@@ -158,8 +158,8 @@ public class GemType {
                                              ", Valid Effects: " + validEffectsSize + "/" + totalEffectsSize +
                                              ", Valid Filters: " + validFiltersSize + "/" + totalFiltersSize);
                 //Warn but don't invalidate
-                if(validEffectsSize != totalEffectsSize) Socketed.LOGGER.warn("Possible invalid Gem Type, " + this.name + ", not all effects valid");
-                if(validFiltersSize != totalFiltersSize) Socketed.LOGGER.warn("Possible invalid Gem Type, " + this.name + ", not all filters valid");
+                if(validEffectsSize != totalEffectsSize) SocketedCommon.LOGGER.warn("Possible invalid Gem Type, " + this.name + ", not all effects valid");
+                if(validFiltersSize != totalFiltersSize) SocketedCommon.LOGGER.warn("Possible invalid Gem Type, " + this.name + ", not all filters valid");
                 return true;
             }
         }

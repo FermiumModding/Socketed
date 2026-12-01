@@ -9,7 +9,7 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
@@ -102,31 +102,31 @@ public class MultiEffectGemEffect extends ActivatableGemEffect {
     @Override
     public boolean validate() {
         if(super.validate()) {
-            if(this.effects == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effects list invalid");
-            else if(this.effects.size() < 2) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, must have at least two sub-effects");
+            if(this.effects == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effects list invalid");
+            else if(this.effects.size() < 2) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, must have at least two sub-effects");
             else {
                 for(GenericGemEffect effect : this.effects) {
                     if(effect == null || !effect.validate()) {
-                        Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effect invalid");
+                        SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effect invalid");
                         return false;
                     }
                     else if(!(effect instanceof ActivatableGemEffect)) {
-                        Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effect must be activatable");
+                        SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effect must be activatable");
                         return false;
                     }
                     else if(!(((ActivatableGemEffect)effect).getActivator() instanceof MultiEffectActivator)) {
-                        Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effect activator must be a Multi Effect activator");
+                        SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effect activator must be a Multi Effect activator");
                         return false;
                     }
                     else if(effect.getSlotType() != SocketedSlotTypes.ALL) {
-                        Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effect slot type must be ALL");
+                        SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effect slot type must be ALL");
                         return false;
                     }
                 }
                 if("Death Totem Check".equals(this.getActivator().getTypeName()) &&
                    this.effects.stream().anyMatch(effect -> "Undying Totem".equals(effect.getTypeName())) &&
                    this.effects.stream().noneMatch(effect -> effect instanceof CancelEventGemEffect)) {
-                    Socketed.LOGGER.warn("Possible invalid " + this.getTypeName() + " Effect, Undying Totem sub-effect does not prevent death without a " + CancelEventGemEffect.TYPE_NAME + " sub-effect");
+                    SocketedCommon.LOGGER.warn("Possible invalid " + this.getTypeName() + " Effect, Undying Totem sub-effect does not prevent death without a " + CancelEventGemEffect.TYPE_NAME + " sub-effect");
                 }
                 return true;
             }
@@ -151,7 +151,7 @@ public class MultiEffectGemEffect extends ActivatableGemEffect {
         if (nbt.hasKey("Sub-Effects")) {
             NBTTagList effectList = nbt.getTagList("Sub-Effects", 10);
             //todo: somewhat lazy check, will reroll any instantiation if somehow the saving/reading fails due to for example config changes
-            //Socketed.LOGGER.info("this effects size {}, nbt size {}", this.effects.size(), effectList.tagCount());
+            //SocketedCommon.LOGGER.info("this effects size {}, nbt size {}", this.effects.size(), effectList.tagCount());
             if(this.effects.size() == effectList.tagCount())
                 for (int i = 0; i < effectList.tagCount(); i++)
                     this.effects.get(i).readFromNBT(effectList.getCompoundTagAt(i));

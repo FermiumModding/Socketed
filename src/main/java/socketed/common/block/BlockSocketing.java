@@ -16,6 +16,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import socketed.Socketed;
+import socketed.SocketedCommon;
 
 import javax.annotation.Nonnull;
 
@@ -25,8 +26,8 @@ public class BlockSocketing extends Block {
     public BlockSocketing(String name) {
         super(Material.WOOD);
         this.setCreativeTab(CreativeTabs.MISC);
-        this.setRegistryName(Socketed.MODID, name);
-        this.setTranslationKey(Socketed.MODID + "." + name);
+        this.setRegistryName(SocketedCommon.MODID, name);
+        this.setTranslationKey(SocketedCommon.MODID + "." + name);
         this.setDefaultState(this.blockState.getBaseState().withProperty(FACING, EnumFacing.NORTH));
     }
 

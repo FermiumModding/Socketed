@@ -13,7 +13,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
@@ -58,7 +58,7 @@ public class AttributeGemEffect extends GenericGemEffect {
         this.operation = effect.operation;
 
         //Only instantiated AttributeGemEffects have a valid modifier
-        this.modifier = new AttributeModifier(UUID.randomUUID(), Socketed.MODID + "GemEffect", this.amountRange.generateValue(), this.operation);
+        this.modifier = new AttributeModifier(UUID.randomUUID(), SocketedCommon.MODID + "GemEffect", this.amountRange.generateValue(), this.operation);
     }
     
     @Nonnull
@@ -200,10 +200,10 @@ public class AttributeGemEffect extends GenericGemEffect {
     @Override
     public boolean validate() {
         if(super.validate()) {
-            if(this.attributeName == null || this.attributeName.isEmpty()) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, attribute name null or empty");
-            else if(this.amountRange == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, " + this.attributeName + ", amount range invalid");
-            else if(this.operation == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, " + this.attributeName + ", operation must be defined");
-            else if(this.operation < 0 || this.operation > 2) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, " + this.attributeName + ", operation must be 0, 1, or 2");
+            if(this.attributeName == null || this.attributeName.isEmpty()) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, attribute name null or empty");
+            else if(this.amountRange == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, " + this.attributeName + ", amount range invalid");
+            else if(this.operation == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, " + this.attributeName + ", operation must be defined");
+            else if(this.operation < 0 || this.operation > 2) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, " + this.attributeName + ", operation must be 0, 1, or 2");
             else return true;
         }
         return false;
@@ -222,7 +222,7 @@ public class AttributeGemEffect extends GenericGemEffect {
     @Override
     public void readFromNBT(NBTTagCompound nbt) {
         if(nbt.hasKey("UUID")) {
-            this.modifier = new AttributeModifier(UUID.fromString(nbt.getString("UUID")),Socketed.MODID + "GemEffect", nbt.getDouble("Amount"), this.operation);
+            this.modifier = new AttributeModifier(UUID.fromString(nbt.getString("UUID")),SocketedCommon.MODID + "GemEffect", nbt.getDouble("Amount"), this.operation);
         }
     }
 }

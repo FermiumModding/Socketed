@@ -3,7 +3,7 @@ package socketed.common.init;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraftforge.registries.IForgeRegistry;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.common.config.SocketedConfig;
 import socketed.common.item.ItemSocketGeneric;
 import socketed.common.item.ItemSocketTier;
@@ -32,7 +32,7 @@ public class ModItems {
         for(ItemSocketGeneric socket : socketItems) {
             registry.register(socket);
         }
-        ITEM_SOCKET_BENCH = new ItemBlock(ModBlocks.SOCKETING_BENCH).setRegistryName(Socketed.MODID, "socket_bench").setTranslationKey("socket_bench");
+        ITEM_SOCKET_BENCH = new ItemBlock(ModBlocks.SOCKETING_BENCH).setRegistryName(SocketedCommon.MODID, "socket_bench").setTranslationKey("socket_bench");
         registry.register(ITEM_SOCKET_BENCH);
     }
 }

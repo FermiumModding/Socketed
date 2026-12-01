@@ -3,7 +3,7 @@ package socketed.common.socket.gem.effect.activatable.condition;
 import com.google.gson.annotations.SerializedName;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.activatable.callback.IEffectCallback;
 import socketed.api.socket.gem.effect.activatable.condition.GenericCondition;
 
@@ -36,8 +36,8 @@ public class InvertedCondition extends GenericCondition {
 	 */
 	@Override
 	public boolean validate() {
-		if(this.condition == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Condition, must define inverted condition");
-		else if(!this.condition.validate()) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Condition, inverted condition invalid");
+		if(this.condition == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Condition, must define inverted condition");
+		else if(!this.condition.validate()) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Condition, inverted condition invalid");
 		else return true;
 		return false;
 	}

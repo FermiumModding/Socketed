@@ -13,37 +13,28 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.network.NetworkRegistry;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import socketed.api.common.capabilities.effectscache.CapabilityEffectsCacheHandler;
 import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
 import socketed.common.command.AddSocketCommand;
 import socketed.common.compat.CompatUtil;
 import socketed.common.compat.FirstAidCompat;
 import socketed.common.compat.RLCombatCompat;
-import socketed.common.config.JsonConfig;
 import socketed.common.container.GuiHandlerSocketing;
 import socketed.common.init.ModBlocks;
 import socketed.common.init.ModItems;
 import socketed.common.init.ModRecipes;
 import socketed.common.loot.LootFunctionAddSocketsRandomly;
 import socketed.common.loot.LootFunctionSetSockets;
-import socketed.platform.Services;
 
-@Mod(modid = Socketed.MODID, name = Socketed.MODNAME, version = Socketed.VERSION)
+@Mod(modid = SocketedCommon.MODID, name = SocketedCommon.MODNAME, version = SocketedCommon.VERSION)
 public class Socketed {
 
-    public static final String MODID = "socketed";
-    public static final String MODNAME = "Socketed";
-    public static final String VERSION = "1.0.1";
-    public static Logger LOGGER = LogManager.getLogger();
-
-    @Mod.Instance(MODID)
+    @Mod.Instance(SocketedCommon.MODID)
     public static Socketed instance;
 
     @Mod.EventHandler
     public static void preInit(FMLPreInitializationEvent event) {
-        JsonConfig.preInit(Services.PLATFORM.getConfigDir());
+        SocketedCommon.preInit();
 
         CapabilitySocketableHandler.registerCapability();
         CapabilityEffectsCacheHandler.registerCapability();
@@ -59,12 +50,12 @@ public class Socketed {
     
     @Mod.EventHandler
     public static void init(FMLInitializationEvent event) {
-        JsonConfig.init();
+        SocketedCommon.init();
     }
-    
+
     @Mod.EventHandler
     public static void postInit(FMLPostInitializationEvent event) {
-        JsonConfig.postInit();
+        SocketedCommon.postInit();
     }
     
     @Mod.EventHandler

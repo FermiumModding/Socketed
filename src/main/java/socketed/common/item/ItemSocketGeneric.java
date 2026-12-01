@@ -8,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.GenericSocket;
 
 import javax.annotation.Nonnull;
@@ -19,8 +19,8 @@ public class ItemSocketGeneric extends Item {
 	
 	public ItemSocketGeneric(String name) {
 		super();
-		this.setRegistryName(Socketed.MODID + ":" + name);
-		this.setTranslationKey(Socketed.MODID + "." + name);
+		this.setRegistryName(SocketedCommon.MODID + ":" + name);
+		this.setTranslationKey(SocketedCommon.MODID + "." + name);
 		this.setCreativeTab(CreativeTabs.MISC);
 		this.setMaxStackSize(1);
 	}

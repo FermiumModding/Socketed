@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.filter.GenericFilter;
 
 public class ItemFilter extends GenericFilter {
@@ -51,11 +51,11 @@ public class ItemFilter extends GenericFilter {
         if(this.metadata == null) this.metadata = 0;
         if(this.strict == null) this.strict = false;
         
-        if(this.itemName == null || this.itemName.isEmpty()) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, item name null or empty");
-        else if(this.metadata < 0) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, metadata must not be less than 0");
+        if(this.itemName == null || this.itemName.isEmpty()) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, item name null or empty");
+        else if(this.metadata < 0) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, metadata must not be less than 0");
         else {
             this.item = Services.PLATFORM.getItem(new ResourceLocation(this.itemName));
-            if(this.item == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, " + this.itemName + ", item does not exist");
+            if(this.item == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, " + this.itemName + ", item does not exist");
             else return true;
         }
         return false;

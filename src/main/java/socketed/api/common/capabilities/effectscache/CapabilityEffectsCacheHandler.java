@@ -17,7 +17,7 @@ import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
 import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
 import socketed.common.socket.gem.effect.AttributeGemEffect;
@@ -32,7 +32,7 @@ import java.util.List;
 
 public class CapabilityEffectsCacheHandler {
     
-    public static final ResourceLocation CAP_EFFECTS_CACHE_KEY = new ResourceLocation(Socketed.MODID, "effects_cache");
+    public static final ResourceLocation CAP_EFFECTS_CACHE_KEY = new ResourceLocation(SocketedCommon.MODID, "effects_cache");
     
     @CapabilityInject(ICapabilityEffectsCache.class)
     public static Capability<ICapabilityEffectsCache> CAP_EFFECTS_CACHE;

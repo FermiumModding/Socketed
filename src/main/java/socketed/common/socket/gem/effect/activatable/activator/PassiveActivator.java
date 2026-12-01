@@ -7,7 +7,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
 import socketed.api.common.capabilities.effectscache.CapabilityEffectsCacheHandler;
 import socketed.api.common.capabilities.effectscache.ICapabilityEffectsCache;
@@ -58,8 +58,8 @@ public class PassiveActivator extends GenericActivator {
 	@Override
 	public boolean validate() {
 		if(super.validate()) {
-			if(this.activationRate == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Activator, activation rate must be defined");
-			else if(this.activationRate < 1) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Activator, activation rate must be greater than 0");
+			if(this.activationRate == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Activator, activation rate must be defined");
+			else if(this.activationRate < 1) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Activator, activation rate must be greater than 0");
 			else return true;
 		}
 		return false;

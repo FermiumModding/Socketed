@@ -5,11 +5,10 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.text.ITextComponent;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 public abstract class GenericGemEffect {
     
@@ -66,7 +65,7 @@ public abstract class GenericGemEffect {
      * SlotType: Required
      */
     public boolean validate() {
-        if(this.slotType == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, invalid slot type");
+        if(this.slotType == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, invalid slot type");
         else return true;
         return false;
     }

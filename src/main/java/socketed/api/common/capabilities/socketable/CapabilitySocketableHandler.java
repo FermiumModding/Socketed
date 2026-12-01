@@ -13,7 +13,7 @@ import net.minecraftforge.common.capabilities.ICapabilitySerializable;
 import net.minecraftforge.event.AttachCapabilitiesEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.GenericSocket;
 import socketed.api.socket.gem.GemCombinationInstance;
 import socketed.api.util.SocketedUtil;
@@ -24,7 +24,7 @@ import java.util.ArrayList;
 
 public class CapabilitySocketableHandler {
     
-    public static final ResourceLocation CAP_SOCKETABLE_KEY = new ResourceLocation(Socketed.MODID, "socketable");
+    public static final ResourceLocation CAP_SOCKETABLE_KEY = new ResourceLocation(SocketedCommon.MODID, "socketable");
     
     @CapabilityInject(ICapabilitySocketable.class)
     public static Capability<ICapabilitySocketable> CAP_SOCKETABLE;

@@ -17,7 +17,7 @@ import net.minecraftforge.fml.client.config.GuiUtils;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import org.lwjgl.opengl.GL11;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
 import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
 import socketed.common.container.ContainerSocketing;
@@ -31,10 +31,10 @@ import java.util.Collections;
 @SideOnly(Side.CLIENT)
 public class GuiSocketing extends GuiContainer {
     
-    private static final ResourceLocation SOCKETING_GUI_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/socketing.png");
-    private static final ResourceLocation ICON_LOCKED_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/icon_locked.png");
-    private static final ResourceLocation ICON_DISABLED_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/icon_disabled.png");
-    private static final ResourceLocation SLOT_INVALID_TEXTURE = new ResourceLocation(Socketed.MODID, "textures/gui/container/slot_invalid.png");
+    private static final ResourceLocation SOCKETING_GUI_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/socketing.png");
+    private static final ResourceLocation ICON_LOCKED_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/icon_locked.png");
+    private static final ResourceLocation ICON_DISABLED_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/icon_disabled.png");
+    private static final ResourceLocation SLOT_INVALID_TEXTURE = new ResourceLocation(SocketedCommon.MODID, "textures/gui/container/slot_invalid.png");
     
     private final InventoryPlayer playerInventory;
     

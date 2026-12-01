@@ -6,7 +6,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
 import socketed.api.socket.gem.effect.activatable.callback.IEffectCallback;
@@ -112,14 +112,14 @@ public abstract class ActivatableGemEffect extends GenericGemEffect {
     @Override
     public boolean validate() {
         if(super.validate()) {
-            if(this.activator == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, invalid activator");
-            else if(!this.activator.validate()) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, invalid activator");
-            else if(this.targets == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, invalid targets list");
-            else if(this.targets.isEmpty()) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, must define at least one target");
+            if(this.activator == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, invalid activator");
+            else if(!this.activator.validate()) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, invalid activator");
+            else if(this.targets == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, invalid targets list");
+            else if(this.targets.isEmpty()) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, must define at least one target");
             else {
                 for(GenericTarget target : this.targets) {
                     if(!target.validate()) {
-                        Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, target invalid");
+                        SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, target invalid");
                         return false;
                     }
                 }

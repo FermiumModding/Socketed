@@ -3,7 +3,7 @@ package socketed.common.config;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.*;
 import org.apache.logging.log4j.Level;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.util.ItemMatcherType;
 
 import javax.annotation.Nullable;
@@ -73,13 +73,13 @@ public class SocketableConfig {
 			if(split.length == 1) {
 				SocketableType type = SocketableConfig.defaultItemTypes.get(split[0]);
 				if(type != null) map.put(split[0], type);
-				else Socketed.LOGGER.log(Level.WARN, "Invalid Socketable Item Type Entry: " + s);
+				else SocketedCommon.LOGGER.log(Level.WARN, "Invalid Socketable Item Type Entry: " + s);
 			}
 			else {
 				try {
 					if(split.length == 2) {
 						//old config handling
-						Socketed.LOGGER.log(Level.WARN, "Legacy Socketable Item Type Entry: " + s + ", should be updated to " + split[0] + ";REGEX;" + split[1]);
+						SocketedCommon.LOGGER.log(Level.WARN, "Legacy Socketable Item Type Entry: " + s + ", should be updated to " + split[0] + ";REGEX;" + split[1]);
 						map.put(split[0], new SocketableType(split[1]));
 					}
 					else {
@@ -88,7 +88,7 @@ public class SocketableConfig {
 					}
 				}
 				catch(IllegalArgumentException e) {
-					Socketed.LOGGER.log(Level.WARN, "Invalid Socketable Item Type Entry: " + s + ", " + e.getMessage());
+					SocketedCommon.LOGGER.log(Level.WARN, "Invalid Socketable Item Type Entry: " + s + ", " + e.getMessage());
 				}
 			}
 		}

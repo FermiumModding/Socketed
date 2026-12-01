@@ -15,7 +15,7 @@ import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.apache.logging.log4j.Level;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
 import socketed.common.config.*;
 import socketed.common.loot.DefaultSocketsGenerator;
@@ -48,40 +48,40 @@ public abstract class SocketedUtil {
     //
     
     public static void registerFilterType(String typeName, Class<? extends GenericFilter> typeClass, String modid) {
-        Socketed.LOGGER.log(Level.INFO, "Registering Filter " + typeName + " from " + modid);
+        SocketedCommon.LOGGER.log(Level.INFO, "Registering Filter " + typeName + " from " + modid);
         JsonConfig.filterDeserializerMap.put(typeName, typeClass);
     }
 
     public static void registerEffectType(String typeName, Class<? extends GenericGemEffect> typeClass, String modid) {
-        Socketed.LOGGER.log(Level.INFO, "Registering Effect " + typeName + " from " + modid);
+        SocketedCommon.LOGGER.log(Level.INFO, "Registering Effect " + typeName + " from " + modid);
         JsonConfig.gemEffectDeserializerMap.put(typeName, typeClass);
     }
     
     public static void registerActivator(String typeName, Class<? extends GenericActivator> typeClass, String modid) {
-        Socketed.LOGGER.log(Level.INFO, "Registering Activator " + typeName + " from " + modid);
+        SocketedCommon.LOGGER.log(Level.INFO, "Registering Activator " + typeName + " from " + modid);
         JsonConfig.activatorDeserializerMap.put(typeName, typeClass);
     }
     
     public static void registerTarget(String typeName, Class<? extends GenericTarget> typeClass, String modid) {
-        Socketed.LOGGER.log(Level.INFO, "Registering Target " + typeName + " from " + modid);
+        SocketedCommon.LOGGER.log(Level.INFO, "Registering Target " + typeName + " from " + modid);
         JsonConfig.targetDeserializerMap.put(typeName, typeClass);
     }
     
     public static void registerCondition(String typeName, Class<? extends GenericCondition> typeClass, String modid) {
-        Socketed.LOGGER.log(Level.INFO, "Registering Condition " + typeName + " from " + modid);
+        SocketedCommon.LOGGER.log(Level.INFO, "Registering Condition " + typeName + " from " + modid);
         JsonConfig.conditionDeserializerMap.put(typeName, typeClass);
     }
 
     public static <T extends Enum<T> & ISlotType> void registerSlotTypes(Class<T> typeClass, String modid) {
         for(T type : typeClass.getEnumConstants()) {
-            Socketed.LOGGER.log(Level.INFO, "Registering Slot Type " + type.name() + " from " + modid);
+            SocketedCommon.LOGGER.log(Level.INFO, "Registering Slot Type " + type.name() + " from " + modid);
             registeredSlots.add(type);
             JsonConfig.slotTypeDeserializerMap.put(type.name(), typeClass);
         }
     }
     
     public static void registerSocket(String typeName, Function<NBTTagCompound, ? extends GenericSocket> fromNBTFunction, String modid) {
-        Socketed.LOGGER.log(Level.INFO, "Registering Socket " + typeName + " from " + modid);
+        SocketedCommon.LOGGER.log(Level.INFO, "Registering Socket " + typeName + " from " + modid);
         JsonConfig.socketNBTDeserializerMap.put(typeName, fromNBTFunction);
     }
     
@@ -89,7 +89,7 @@ public abstract class SocketedUtil {
      * Used to allow addons to define their own item type definitions and rolls for socketing and loot
      */
     public static void registerForcedItemType(String name, Predicate<Item> canSocket, int rolls) {
-        Socketed.LOGGER.log(Level.INFO, "Registering Forced Socketable Item Type: " + name);
+        SocketedCommon.LOGGER.log(Level.INFO, "Registering Forced Socketable Item Type: " + name);
         SocketableConfig.forcedItemTypes.put(name, new SocketableConfig.SocketableType(canSocket));
         AddSocketsConfig.forcedItemTypeRolls.put(name, rolls);
         SocketedConfig.reset();
@@ -99,7 +99,7 @@ public abstract class SocketedUtil {
      * Used to allow addons to define their own item type definitions and rolls for socketing and loot
      */
     public static void registerForcedItemType(String name, String regex, int rolls) {
-        Socketed.LOGGER.log(Level.INFO, "Registering Forced Socketable Item Type: " + name);
+        SocketedCommon.LOGGER.log(Level.INFO, "Registering Forced Socketable Item Type: " + name);
         SocketableConfig.forcedItemTypes.put(name, new SocketableConfig.SocketableType(regex));
         AddSocketsConfig.forcedItemTypeRolls.put(name, rolls);
         SocketedConfig.reset();

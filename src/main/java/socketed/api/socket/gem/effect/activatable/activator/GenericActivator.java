@@ -4,7 +4,7 @@ import com.google.gson.annotations.SerializedName;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.text.ITextComponent;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.activatable.callback.IEffectCallback;
 import socketed.api.socket.gem.effect.activatable.condition.GenericCondition;
 
@@ -45,7 +45,7 @@ public abstract class GenericActivator {
 	 * Condition: Optional
 	 */
 	public boolean validate() {
-		if(this.condition != null && !this.condition.validate()) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Activator, invalid condition");
+		if(this.condition != null && !this.condition.validate()) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Activator, invalid condition");
 		else return true;
 		return false;
 	}

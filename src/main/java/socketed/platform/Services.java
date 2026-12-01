@@ -1,6 +1,6 @@
 package socketed.platform;
 
-import socketed.Socketed;
+import socketed.SocketedCommon;
 import socketed.platform.services.IPlatformHelper;
 
 import java.util.Iterator;
@@ -14,7 +14,7 @@ public class Services {
         Iterator<T> iterator = ServiceLoader.load(clazz, Services.class.getClassLoader()).iterator();
         if(!iterator.hasNext()) throw new NullPointerException("Failed to load service for " + clazz.getName());
         T loadedService = iterator.next();
-        Socketed.LOGGER.debug("Loaded {} for service {}", loadedService, clazz);
+        SocketedCommon.LOGGER.debug("Loaded {} for service {}", loadedService, clazz);
         return loadedService;
     }
 }

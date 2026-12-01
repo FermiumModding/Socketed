@@ -3,7 +3,7 @@ package socketed.common.config;
 import socketed.platform.Services;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
-import socketed.Socketed;
+import socketed.SocketedCommon;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -35,10 +35,10 @@ public class AddSocketsConfig {
 				if(split.length == 2) {
 					map.put(split[0].trim(), Integer.parseInt(split[1].trim()));
 				}
-				else Socketed.LOGGER.warn("Socket roll count config doesn't have correct format {}", s);
+				else SocketedCommon.LOGGER.warn("Socket roll count config doesn't have correct format {}", s);
 			}
 			catch(NumberFormatException exception) {
-				Socketed.LOGGER.warn("Socket roll count config can't parse roll count {}", s);
+				SocketedCommon.LOGGER.warn("Socket roll count config can't parse roll count {}", s);
 			}
 		}
 		if(SocketedConfig.allowForcedItemTypes()) map.putAll(AddSocketsConfig.forcedItemTypeRolls);
@@ -54,15 +54,15 @@ public class AddSocketsConfig {
 					ResourceLocation loc = new ResourceLocation(split[0].trim());
 					Item item = Services.PLATFORM.getItem(loc);
 					if(item == null) {
-						Socketed.LOGGER.warn("Socket roll chance config doesn't have valid item {}", s);
+						SocketedCommon.LOGGER.warn("Socket roll chance config doesn't have valid item {}", s);
 						continue;
 					}
 					map.put(item, Float.parseFloat(split[1].trim()));
 				}
-				else Socketed.LOGGER.warn("Socket roll chance config doesn't have correct format {}", s);
+				else SocketedCommon.LOGGER.warn("Socket roll chance config doesn't have correct format {}", s);
 			}
 			catch(NumberFormatException exception) {
-				Socketed.LOGGER.warn("Socket roll chance config can't parse roll chance {}", s);
+				SocketedCommon.LOGGER.warn("Socket roll chance config can't parse roll chance {}", s);
 			}
 		}
 		return map;
