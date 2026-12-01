@@ -1,7 +1,7 @@
 package socketed.common.config;
 
-import net.minecraft.inventory.EntityEquipmentSlot;
-import net.minecraft.item.*;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import org.apache.logging.log4j.Level;
 import socketed.SocketedCommon;
 import socketed.api.util.ItemMatcherType;
@@ -21,18 +21,9 @@ public class SocketableConfig {
 	public static final Map<String, SocketableType> forcedItemTypes = new HashMap<>();
 	
 	static {
-		SocketableConfig.defaultItemTypes.put("HELMET", new SocketableType(v -> v instanceof ItemArmor && ((ItemArmor)v).armorType.equals(EntityEquipmentSlot.HEAD)));
-		SocketableConfig.defaultItemTypes.put("CHESTPLATE", new SocketableType(v -> v instanceof ItemArmor && ((ItemArmor)v).armorType.equals(EntityEquipmentSlot.CHEST)));
-		SocketableConfig.defaultItemTypes.put("LEGGINGS", new SocketableType(v -> v instanceof ItemArmor && ((ItemArmor)v).armorType.equals(EntityEquipmentSlot.LEGS)));
-		SocketableConfig.defaultItemTypes.put("BOOTS", new SocketableType(v -> v instanceof ItemArmor && ((ItemArmor)v).armorType.equals(EntityEquipmentSlot.FEET)));
-		SocketableConfig.defaultItemTypes.put("SWORD", new SocketableType(v -> v instanceof ItemSword));
-		SocketableConfig.defaultItemTypes.put("FISHING_ROD", new SocketableType(v -> v instanceof ItemFishingRod));
-		SocketableConfig.defaultItemTypes.put("BOW", new SocketableType(v -> v instanceof ItemBow));
-		SocketableConfig.defaultItemTypes.put("AXE", new SocketableType(v -> v instanceof ItemAxe));
-		SocketableConfig.defaultItemTypes.put("PICKAXE", new SocketableType(v -> v instanceof ItemPickaxe));
-		SocketableConfig.defaultItemTypes.put("HOE", new SocketableType(v -> v instanceof ItemHoe));
-		SocketableConfig.defaultItemTypes.put("SHOVEL", new SocketableType(v -> v instanceof ItemSpade));
-		SocketableConfig.defaultItemTypes.put("SHIELD", new SocketableType(v -> v instanceof ItemShield));
+		for(Map.Entry<String, Predicate<Item>> entry : VanillaItemTypes.create().entrySet()) {
+			SocketableConfig.defaultItemTypes.put(entry.getKey(), new SocketableType(entry.getValue()));
+		}
 	}
 	
 	private static volatile Map<String, SocketableType> enabledItemTypes = null;

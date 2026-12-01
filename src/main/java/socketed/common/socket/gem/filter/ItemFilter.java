@@ -1,11 +1,9 @@
 package socketed.common.socket.gem.filter;
 
-import socketed.platform.Services;
 import com.google.gson.annotations.SerializedName;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.ResourceLocation;
 import socketed.SocketedCommon;
+import socketed.api.util.ItemReference;
 import socketed.api.socket.gem.filter.GenericFilter;
 
 public class ItemFilter extends GenericFilter {
@@ -21,7 +19,7 @@ public class ItemFilter extends GenericFilter {
     @SerializedName("Strict Metadata")
     private Boolean strict;
 
-    private transient Item item;
+    private transient ItemReference itemReference;
 
     public ItemFilter(String name, int meta, boolean strict) {
         super();
@@ -33,7 +31,7 @@ public class ItemFilter extends GenericFilter {
     @Override
     public boolean matches(ItemStack input) {
         if(input == null || input.isEmpty()) return false;
-        return this.item == input.getItem() && (!this.strict || this.metadata == input.getMetadata());
+        return this.itemReference.matches(input, this.strict);
     }
     
     @Override
@@ -54,8 +52,8 @@ public class ItemFilter extends GenericFilter {
         if(this.itemName == null || this.itemName.isEmpty()) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, item name null or empty");
         else if(this.metadata < 0) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, metadata must not be less than 0");
         else {
-            this.item = Services.PLATFORM.getItem(new ResourceLocation(this.itemName));
-            if(this.item == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, " + this.itemName + ", item does not exist");
+            this.itemReference = new ItemReference(this.itemName, this.metadata);
+            if(!this.itemReference.resolve()) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, " + this.itemName + ", item does not exist");
             else return true;
         }
         return false;

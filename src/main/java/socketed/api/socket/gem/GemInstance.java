@@ -1,13 +1,10 @@
 package socketed.api.socket.gem;
 
-import socketed.platform.Services;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.oredict.OreDictionary;
 import socketed.api.socket.gem.effect.GenericGemEffect;
+import socketed.api.util.ItemReference;
 import socketed.api.util.SocketedUtil;
 
 import javax.annotation.Nonnull;
@@ -16,8 +13,7 @@ import java.util.List;
 
 public class GemInstance {
 
-    private final String itemId;
-    private final int metadata;
+    private final ItemReference itemReference;
     private final GemType gemType;
     
     /**
@@ -25,14 +21,11 @@ public class GemInstance {
      */
     private final List<GenericGemEffect> effects = new ArrayList<>();
     
-    private Item item = null;
-    
     /**
      * Instantiate a new instance from an ItemStack
      */
     public GemInstance(ItemStack stack) {
-        this.itemId = Services.PLATFORM.getItemId(stack.getItem()).toString();
-        this.metadata = stack.getMetadata();
+        this.itemReference = ItemReference.fromStack(stack);
         this.gemType = SocketedUtil.getGemTypeFromItemStack(stack);
         if(this.gemType != null) {
             for(GenericGemEffect effect : this.gemType.getEffects()) {
@@ -45,8 +38,7 @@ public class GemInstance {
      * Instantiate a new instance from NBT
      */
     public GemInstance(NBTTagCompound nbt) {
-        this.itemId = nbt.getString("ItemId");
-        this.metadata = nbt.getInteger("Metadata");
+        this.itemReference = ItemReference.fromNBT(nbt);
         this.gemType = SocketedUtil.getGemTypeFromName(nbt.getString("GemType"));
         if(this.gemType != null) {
             NBTTagList effectsNBT = nbt.getTagList("Effects", 10);
@@ -69,7 +61,7 @@ public class GemInstance {
 
     @Nonnull
     public ItemStack getItemStack() {
-        return new ItemStack(this.item, 1, this.metadata);
+        return this.itemReference.createStack();
     }
 
     @Nonnull
@@ -100,13 +92,12 @@ public class GemInstance {
      */
     //TODO: Debug log output instead of warns like other validation, as warn may spam logs when existing worlds are loaded after updates?
     public boolean validate() {
-        if(this.itemId == null || this.itemId.isEmpty()) return false;
-        else if(this.metadata < 0 || this.metadata > OreDictionary.WILDCARD_VALUE) return false;
+        if(!this.itemReference.hasItemId()) return false;
+        else if(!this.itemReference.isMetadataValid()) return false;
         //Gem Type does not need to be validated as it is a reference to an existing validated Gem Type from Json
         else if(this.gemType == null) return false;
         else if(this.effects.isEmpty()) return false;
-        this.item = Services.PLATFORM.getItem(new ResourceLocation(this.itemId));
-		return this.item != null;
+        return this.itemReference.resolve();
     }
     
     /**
@@ -116,8 +107,7 @@ public class GemInstance {
     public NBTTagCompound writeToNBT() {
         NBTTagCompound nbt = new NBTTagCompound();
 
-        nbt.setString("ItemId", this.itemId);
-        nbt.setInteger("Metadata", this.metadata);
+        this.itemReference.writeToNBT(nbt);
         nbt.setString("GemType", this.gemType.getName());
         
         NBTTagList effectsNBT = new NBTTagList();
