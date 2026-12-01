@@ -5,7 +5,9 @@ import socketed.api.common.socketable.SocketableHandler;
 import socketed.api.common.socketable.ISocketable;
 import socketed.api.socket.GenericSocket;
 import socketed.api.socket.gem.GemInstance;
+import socketed.api.socket.gem.GemType;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -66,6 +68,18 @@ public abstract class SocketingLogic {
             }
         }
         return false;
+    }
+
+    /**
+     * Used for display, such as marking sockets that can not accept the held gem
+     * @return true if a gem of the given type could be placed into the socket, ignoring whether the socket is currently filled
+     */
+    public static boolean canAcceptGemType(ItemStack socketable, int socketIndex, @Nullable GemType gemType) {
+        if(gemType == null || socketable.isEmpty()) return false;
+        ISocketable cap = SocketableHandler.get(socketable);
+        if(cap == null) return false;
+        GenericSocket socket = cap.getSocketAt(socketIndex);
+        return socket != null && socket.acceptsGemType(gemType, false) && gemType.hasEffectsForStack(socketable) && cap.isUnderGemTypeCap(gemType, socketIndex);
     }
 
     public static boolean canRemoveGem(ItemStack socketable, int socketIndex) {

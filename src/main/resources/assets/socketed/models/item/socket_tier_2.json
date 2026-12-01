@@ -1,6 +1,6 @@
 {
     "parent": "item/generated",
     "textures": {
-        "layer0": "socketed:items/socket_tier_2"
+        "layer0": "socketed:item/socket_tier_2"
     }
 }
