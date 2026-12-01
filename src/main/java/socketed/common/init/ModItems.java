@@ -35,12 +35,4 @@ public class ModItems {
         ITEM_SOCKET_BENCH = new ItemBlock(ModBlocks.SOCKETING_BENCH).setRegistryName(Socketed.MODID, "socket_bench").setTranslationKey("socket_bench");
         registry.register(ITEM_SOCKET_BENCH);
     }
-
-    public static void registerModels() {
-
-        for(ItemSocketGeneric socket : socketItems) {
-            socket.registerModel();
-        }
-        ModBlocks.SOCKETING_BENCH.initModel();
-    }
 }

@@ -18,12 +18,16 @@ import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
 import socketed.api.socket.gem.util.RandomValueRange;
+import socketed.platform.Services;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class AttributeGemEffect extends GenericGemEffect {
 
@@ -117,8 +121,29 @@ public class AttributeGemEffect extends GenericGemEffect {
         return new AttributeGemEffect(this);
     }
 
-    private static final List<IAttribute> handSkipAttributes = Arrays.asList(SharedMonsterAttributes.ATTACK_DAMAGE, SharedMonsterAttributes.ATTACK_SPEED, EntityPlayer.REACH_DISTANCE);
-    private static final List<IAttribute> bodySkipAttributes = Arrays.asList(SharedMonsterAttributes.ARMOR, SharedMonsterAttributes.ARMOR_TOUGHNESS);
+    private static final List<IAttribute> handSkipAttributes = createHandAttributes();
+    private static final List<IAttribute> bodySkipAttributes = Collections.unmodifiableList(Arrays.asList(SharedMonsterAttributes.ARMOR, SharedMonsterAttributes.ARMOR_TOUGHNESS));
+    private static final List<String> handSkipAttributeNames = getNames(handSkipAttributes);
+    private static final List<String> bodySkipAttributeNames = getNames(bodySkipAttributes);
+
+    private static List<IAttribute> createHandAttributes() {
+        List<IAttribute> attributes = new ArrayList<>(Arrays.asList(SharedMonsterAttributes.ATTACK_DAMAGE, SharedMonsterAttributes.ATTACK_SPEED));
+        IAttribute reach = Services.PLATFORM.getReachAttribute();
+        if(reach != null) attributes.add(reach);
+        return Collections.unmodifiableList(attributes);
+    }
+
+    private static List<String> getNames(List<IAttribute> attributes) {
+        return Collections.unmodifiableList(attributes.stream().map(IAttribute::getName).collect(Collectors.toList()));
+    }
+
+    public static List<String> getHandAttributeNames() {
+        return handSkipAttributeNames;
+    }
+
+    public static List<String> getBodyAttributeNames() {
+        return bodySkipAttributeNames;
+    }
 
     @Override
     public void onEquip(EntityPlayer player, ItemStack stack) {

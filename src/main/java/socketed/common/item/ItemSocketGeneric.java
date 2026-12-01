@@ -30,10 +30,6 @@ public class ItemSocketGeneric extends Item {
 		return new GenericSocket();
 	}
 	
-	public void registerModel() {
-		Socketed.proxy.registerItemRenderer(this, 0);
-	}
-	
 	@SideOnly(Side.CLIENT)
 	@Override
 	public void addInformation(ItemStack stack, @Nullable World worldIn, List<String> tooltip, ITooltipFlag flagIn) {

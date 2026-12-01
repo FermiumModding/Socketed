@@ -1,9 +1,9 @@
 package socketed.common.config;
 
+import socketed.platform.Services;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.config.Config;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import socketed.Socketed;
 
 import java.util.HashMap;
@@ -132,7 +132,7 @@ public class AddSocketsConfig {
 			try {
 				if(split.length == 2) {
 					ResourceLocation loc = new ResourceLocation(split[0].trim());
-					Item item = ForgeRegistries.ITEMS.getValue(loc);
+					Item item = Services.PLATFORM.getItem(loc);
 					if(item == null) {
 						Socketed.LOGGER.warn("Socket roll chance config doesn't have valid item {}", s);
 						continue;

@@ -1,5 +1,7 @@
 package socketed.common.command;
 
+import socketed.platform.Services;
+import socketed.client.SocketedClient;
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.command.WrongUsageException;
@@ -45,7 +47,7 @@ public class AddSocketCommand extends CommandBase {
     }
     
     private void openEditor(MinecraftServer server, EntityPlayer player) {
-        if(!Socketed.proxy.isPrivateSingleplayer(server)) {
+        if(!Services.PLATFORM.isPhysicalClient() || !SocketedClient.isPrivateSingleplayer(server)) {
             player.sendMessage(new TextComponentString("The Socketed editor can only be used in singleplayer").setStyle(new Style().setColor(TextFormatting.YELLOW)));
             return;
         }
@@ -53,7 +55,7 @@ public class AddSocketCommand extends CommandBase {
             player.sendMessage(new TextComponentString("Only Use Default Effects is enabled in the Socketed config, disable it to use the editor").setStyle(new Style().setColor(TextFormatting.YELLOW)));
             return;
         }
-        Socketed.proxy.openEditor(JsonEditorStorage.readAll(false), JsonEditorStorage.readAll(true));
+        SocketedClient.openEditor(JsonEditorStorage.readAll(false), JsonEditorStorage.readAll(true));
     }
 
     @Override

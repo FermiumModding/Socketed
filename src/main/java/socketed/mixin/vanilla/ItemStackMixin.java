@@ -5,10 +5,8 @@ import com.google.common.collect.Multimap;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
@@ -27,7 +25,6 @@ import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
 import socketed.common.config.ForgeConfig;
 import socketed.common.socket.gem.effect.AttributeGemEffect;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 
@@ -96,9 +93,7 @@ public abstract class ItemStackMixin {
         if(cap == null || cap.getGemCount() <= 0) return original;
 
         Multimap<String, AttributeModifier> modified = HashMultimap.create(original);
-        List<String> allowedAttributes = isHand ?
-                Arrays.asList(SharedMonsterAttributes.ATTACK_DAMAGE.getName(), SharedMonsterAttributes.ATTACK_SPEED.getName(), EntityPlayer.REACH_DISTANCE.getName()) :
-                Arrays.asList(SharedMonsterAttributes.ARMOR.getName(), SharedMonsterAttributes.ARMOR_TOUGHNESS.getName());
+        List<String> allowedAttributes = isHand ? AttributeGemEffect.getHandAttributeNames() : AttributeGemEffect.getBodyAttributeNames();
         ISlotType slotType = isHand ? SocketedSlotTypes.HAND : SocketedSlotTypes.fromEntityEquipmentSlot(slot);
 
         for(GenericGemEffect effect : cap.getAllActiveEffects(slotType)) {

@@ -4,11 +4,9 @@ import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraft.world.storage.loot.functions.LootFunctionManager;
-import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.SidedProxy;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
@@ -30,7 +28,7 @@ import socketed.common.init.ModItems;
 import socketed.common.init.ModRecipes;
 import socketed.common.loot.LootFunctionAddSocketsRandomly;
 import socketed.common.loot.LootFunctionSetSockets;
-import socketed.common.proxy.IProxy;
+import socketed.platform.Services;
 
 @Mod(modid = Socketed.MODID, name = Socketed.MODNAME, version = Socketed.VERSION)
 public class Socketed {
@@ -43,12 +41,9 @@ public class Socketed {
     @Mod.Instance(MODID)
     public static Socketed instance;
 
-    @SidedProxy(serverSide = "socketed.common.proxy.ServerProxy", clientSide = "socketed.client.proxy.ClientProxy")
-    public static IProxy proxy;
-
     @Mod.EventHandler
     public static void preInit(FMLPreInitializationEvent event) {
-        JsonConfig.preInit(event.getModConfigurationDirectory());
+        JsonConfig.preInit(Services.PLATFORM.getConfigDir());
 
         CapabilitySocketableHandler.registerCapability();
         CapabilityEffectsCacheHandler.registerCapability();
@@ -93,11 +88,6 @@ public class Socketed {
         @SubscribeEvent
         public static void registerRecipes(RegistryEvent.Register<IRecipe> event) {
             ModRecipes.registerRecipes(event.getRegistry());
-        }
-
-        @SubscribeEvent
-        public static void registerItemModels(ModelRegistryEvent event) {
-            ModItems.registerModels();
         }
 
         @SubscribeEvent

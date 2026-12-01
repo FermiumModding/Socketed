@@ -1,10 +1,10 @@
 package socketed.common.socket.gem.filter;
 
+import socketed.platform.Services;
 import com.google.gson.annotations.SerializedName;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import socketed.Socketed;
 import socketed.api.socket.gem.filter.GenericFilter;
 
@@ -54,7 +54,7 @@ public class ItemFilter extends GenericFilter {
         if(this.itemName == null || this.itemName.isEmpty()) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, item name null or empty");
         else if(this.metadata < 0) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, metadata must not be less than 0");
         else {
-            this.item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(this.itemName));
+            this.item = Services.PLATFORM.getItem(new ResourceLocation(this.itemName));
             if(this.item == null) Socketed.LOGGER.warn("Invalid " + this.getTypeName() + " Filter, " + this.itemName + ", item does not exist");
             else return true;
         }

@@ -1,5 +1,6 @@
 package socketed.api.util;
 
+import socketed.platform.Services;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
 import org.apache.logging.log4j.Level;
@@ -24,7 +25,7 @@ public enum ItemMatcherType {
 		public Predicate<Item> createMatcher(String values) {
 			Set<String> itemIds = splitValues(values);
 			return item -> {
-				ResourceLocation location = item.getRegistryName();
+				ResourceLocation location = Services.PLATFORM.getItemId(item);
 				return location != null && itemIds.contains(location.toString());
 			};
 		}
@@ -38,7 +39,7 @@ public enum ItemMatcherType {
 		public Predicate<Item> createMatcher(String values) {
 			Set<String> modIds = splitValues(values);
 			return item -> {
-				ResourceLocation location = item.getRegistryName();
+				ResourceLocation location = Services.PLATFORM.getItemId(item);
 				return location != null && modIds.contains(location.getNamespace());
 			};
 		}
@@ -73,7 +74,7 @@ public enum ItemMatcherType {
 			if(values.trim().isEmpty()) throw new IllegalArgumentException("no values provided");
 			Pattern pattern = Pattern.compile(values.trim());
 			return item -> {
-				ResourceLocation location = item.getRegistryName();
+				ResourceLocation location = Services.PLATFORM.getItemId(item);
 				return location != null && pattern.matcher(location.toString()).matches();
 			};
 		}

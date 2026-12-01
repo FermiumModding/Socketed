@@ -1,11 +1,11 @@
 package socketed.api.socket.gem;
 
+import socketed.platform.Services;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.common.registry.ForgeRegistries;
 import net.minecraftforge.oredict.OreDictionary;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.util.SocketedUtil;
@@ -31,7 +31,7 @@ public class GemInstance {
      * Instantiate a new instance from an ItemStack
      */
     public GemInstance(ItemStack stack) {
-        this.itemId = stack.getItem().getRegistryName().toString();
+        this.itemId = Services.PLATFORM.getItemId(stack.getItem()).toString();
         this.metadata = stack.getMetadata();
         this.gemType = SocketedUtil.getGemTypeFromItemStack(stack);
         if(this.gemType != null) {
@@ -105,7 +105,7 @@ public class GemInstance {
         //Gem Type does not need to be validated as it is a reference to an existing validated Gem Type from Json
         else if(this.gemType == null) return false;
         else if(this.effects.isEmpty()) return false;
-        this.item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(this.itemId));
+        this.item = Services.PLATFORM.getItem(new ResourceLocation(this.itemId));
 		return this.item != null;
     }
     

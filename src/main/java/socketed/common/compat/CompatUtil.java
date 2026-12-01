@@ -1,6 +1,6 @@
 package socketed.common.compat;
 
-import net.minecraftforge.fml.common.Loader;
+import socketed.platform.Services;
 
 public class CompatUtil {
     public static final LoadedContainer firstaid = new LoadedContainer("firstaid");
@@ -15,7 +15,7 @@ public class CompatUtil {
         }
 
         public boolean isLoaded() {
-            if (this.isLoaded == null) isLoaded = Loader.isModLoaded(key);
+            if (this.isLoaded == null) isLoaded = Services.PLATFORM.isModLoaded(key);
             return isLoaded;
         }
     }
