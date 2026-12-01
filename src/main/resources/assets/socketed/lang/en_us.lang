@@ -47,7 +47,7 @@ attribute.name.socketed.durability=Durability
 attribute.name.socketed.experience=XP
 attribute.name.socketed.tradecost=Trade Costs
 
-socketed.tooltip.socket=Sockets (%d/%d):
+socketed.tooltip.socket=Sockets (%s/%s):
 socketed.tooltip.empty=Empty
 socketed.tooltip.holdshift=Hold <Shift> for more info
 
@@ -86,7 +86,7 @@ socketed.modifier.take.take.2=-%s%% to -%s%% %s
 
 socketed.tooltip.activator.attacked=Attacked
 socketed.tooltip.activator.attacking=Attacking
-socketed.tooltip.activator.passive=Every %d Ticks
+socketed.tooltip.activator.passive=Every %s Ticks
 socketed.tooltip.activator.kill=Kill
 
 socketed.tooltip.target.otheraoe=Other AOE
