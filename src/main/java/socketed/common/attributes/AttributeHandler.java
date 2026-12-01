@@ -7,48 +7,41 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.village.MerchantRecipe;
 import net.minecraft.village.MerchantRecipeList;
-import net.minecraftforge.event.entity.EntityEvent;
-import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
-import net.minecraftforge.event.village.MerchantTradeOffersEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 
-@Mod.EventBusSubscriber
+import javax.annotation.Nullable;
+
 public class AttributeHandler {
-    @SubscribeEvent
-    public static void onEntityConstruction(EntityEvent.EntityConstructing event) {
-        if(event.getEntity() instanceof EntityPlayer) {
-            ((EntityPlayer)event.getEntity()).getAttributeMap().registerAttribute(SocketedAttributes.DURABILITY);
-            ((EntityPlayer)event.getEntity()).getAttributeMap().registerAttribute(SocketedAttributes.XP);
-            ((EntityPlayer)event.getEntity()).getAttributeMap().registerAttribute(SocketedAttributes.TRADECOST);
-        }
+
+    public static void registerPlayerAttributes(EntityPlayer player) {
+        player.getAttributeMap().registerAttribute(SocketedAttributes.DURABILITY);
+        player.getAttributeMap().registerAttribute(SocketedAttributes.XP);
+        player.getAttributeMap().registerAttribute(SocketedAttributes.TRADECOST);
     }
 
-    @SubscribeEvent
-    public static void onLivingExperienceDrop(LivingExperienceDropEvent event){
-        EntityPlayer player = event.getAttackingPlayer();
-        if(player == null) return;
-        EntityLivingBase victim = event.getEntityLiving();
-        if(victim == null) return;
-        double amount = event.getDroppedExperience();
-        if(amount <= 0) return;
+    /**
+     * @return the experience dropped by a killed entity after applying the attacking player's experience attribute
+     */
+    public static int modifyExperienceDrop(@Nullable EntityPlayer player, @Nullable EntityLivingBase victim, int amount) {
+        if(player == null) return amount;
+        if(victim == null) return amount;
+        if(amount <= 0) return amount;
 
         IAttributeInstance xpAttribute = player.getEntityAttribute(SocketedAttributes.XP);
-        if(xpAttribute == null) return;
+        if(xpAttribute == null) return amount;
         xpAttribute.setBaseValue(amount);
         double value = xpAttribute.getAttributeValue();
         int experience = MathHelper.floor(value);
         if(player.getRNG().nextDouble() < value - experience) experience++;
-        event.setDroppedExperience(Math.max(0, experience));
         xpAttribute.setBaseValue(0);
+        return Math.max(0, experience);
     }
 
-    @SubscribeEvent
-    public static void onTradeOffers(MerchantTradeOffersEvent event){
-        EntityPlayer player = event.getPlayer();
+    /**
+     * Replaces trades in the given list with discounted copies based on the player's trade cost attribute
+     */
+    public static void modifyTradeOffers(@Nullable EntityPlayer player, @Nullable MerchantRecipeList trades) {
         if(player == null) return;
         if(player.world.isRemote) return; //why does this even run on client every single tick breh
-        MerchantRecipeList trades = event.getList();
         if (trades == null) return;
 
         IAttributeInstance tradeAttribute = player.getEntityAttribute(SocketedAttributes.TRADECOST);

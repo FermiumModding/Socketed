@@ -5,14 +5,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DamageSource;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.living.LivingHurtEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.Event;
-import net.minecraftforge.fml.common.eventhandler.EventPriority;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
 import socketed.api.common.effectscache.EffectsCacheHandler;
 import socketed.api.common.effectscache.IEffectsCache;
@@ -20,7 +12,8 @@ import socketed.api.common.socketable.SocketableHandler;
 import socketed.api.common.socketable.ISocketable;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
-import socketed.api.socket.gem.effect.activatable.callback.GenericEventCallback;
+import socketed.api.socket.gem.effect.activatable.callback.DamageCallback;
+import socketed.api.socket.gem.effect.activatable.callback.IEffectCallback;
 import socketed.api.util.SocketedUtil;
 import socketed.api.socket.gem.effect.activatable.condition.GenericCondition;
 import socketed.api.socket.gem.effect.slot.ISlotType;
@@ -64,16 +57,16 @@ public abstract class AttackActivator extends GenericActivator {
 	}
 	
 	/**
-	 * Called during LivingAttackEvent/LivingHurtEvent/LivingDamageEvent
+	 * Called when an entity is attacked, hurt or damaged
 	 * Target and attacker can not be the same entity
-	 * If the callback is cancelled, cancels the LivingHurtEvent
+	 * If the callback is cancelled, cancels the attack/hurt/damage
 	 * @param effect the effect parent of this activator
-	 * @param callback the GenericEvent callback to allow for the effect to cancel the LivingHurtEvent and conditions to check the DamageSource
+	 * @param callback the callback to allow for the effect to cancel or modify the damage and conditions to check the DamageSource
 	 * @param player the player that is the source of the effect
 	 * @param other the other entity involved in the attack event, can be attacker (Attacked) or target (Attacking)
 	 * @param directlyActivated if the source of the effect is the attacker's weapon rather than the player's effect cache
 	 */
-	public void attemptAttackActivation(ActivatableGemEffect effect, GenericEventCallback<? extends Event> callback, EntityPlayer player, EntityLivingBase other, boolean directlyActivated, EventType type) {
+	public void attemptAttackActivation(ActivatableGemEffect effect, IEffectCallback callback, EntityPlayer player, EntityLivingBase other, boolean directlyActivated, EventType type) {
 		//Check if direct activation is required
 		if(directlyActivated != this.directlyActivated) return;
 		//Check if it's in the correct event
@@ -83,100 +76,82 @@ public abstract class AttackActivator extends GenericActivator {
 		}
 	}
 
-	@Mod.EventBusSubscriber
-	public static class EventHandler {
+	/**
+	 * Handling for AttackActivators, called when an entity is attacked, hurt or damaged
+	 * Hurt with no damage should not be passed
+	 */
+	public static void handleDamage(DamageCallback callback, EventType type) {
+		EntityLivingBase target = callback.getTarget();
+		DamageSource source = callback.getSource();
+		if(target == null) return;
+		if(target.world.isRemote) return;
+		if(source == null) return;
+
+		//Prioritize checking the direct attacker, prevent ranged pet attacks from triggering attacker effects such as lycanites
+		boolean isMelee = SocketedUtil.isDamageSourceMelee(source);
+		boolean isRanged = !isMelee && SocketedUtil.isDamageSourceRanged(source);
+
+		EntityLivingBase attacker;
+		if(isMelee) attacker = (EntityLivingBase)source.getImmediateSource();
+		else if(isRanged) attacker = (EntityLivingBase)source.getTrueSource();
+		else return;
 		
-		/**
-		 * Event handling for AttackActivators
-		 */
-		@SubscribeEvent(priority = EventPriority.LOW)
-		public static void onLivingAttack(LivingAttackEvent event) {
-			handleEvent(event, event.getSource(), EventType.ATTACK, new GenericEventCallback<>(event));
+		//Dont trigger on self damage if that manages to happen
+		if(target == attacker) return;
+
+		//AttackedActivator handling
+		if(target instanceof EntityPlayer) {
+			handleAttacked(callback, (EntityPlayer)target, attacker, type);
 		}
 		
-		@SubscribeEvent(priority = EventPriority.LOW)
-		public static void onLivingHurt(LivingHurtEvent event) {
-			if(event.getAmount() <= 0.0F) return;
-			handleEvent(event, event.getSource(), EventType.HURT, new GenericEventCallback<>(event));
+		//Return before offensive effects if defensive effects cancelled attack
+		if(callback.isCancelled()) {
+			return;
 		}
 		
-		@SubscribeEvent(priority = EventPriority.LOW)
-		public static void onLivingDamage(LivingDamageEvent event) {
-			handleEvent(event, event.getSource(), EventType.DAMAGE, new GenericEventCallback<>(event));
+		//AttackingActivator handling
+		if(attacker instanceof EntityPlayer && !ActivatableGemEffect.isPerformingEffects((EntityPlayer)attacker)) {
+			handleAttacking(callback, (EntityPlayer)attacker, target, type);
+		}
+	}
+	
+	private static void handleAttacked(DamageCallback callback, EntityPlayer player, EntityLivingBase attacker, EventType type) {
+		IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
+		if(cachedEffects == null) return;
+		
+		//Handle cached effects
+		for(ActivatableGemEffect effect : cachedEffects.getEffectsForActivator(AttackedActivator.class)) {
+			AttackedActivator activator = (AttackedActivator) effect.getActivator();
+			activator.attemptAttackActivation(effect, callback, player, attacker, false, type);
 		}
 
-		private static void handleEvent(LivingEvent event, DamageSource source, EventType type, GenericEventCallback<? extends LivingEvent> callback) {
-			if(event.getEntityLiving() == null) return;
-			if(event.getEntityLiving().world.isRemote) return;
-			if(source == null) return;
-			
-			//Prioritize checking the direct attacker, prevent ranged pet attacks from triggering attacker effects such as lycanites
-			boolean isMelee = SocketedUtil.isDamageSourceMelee(source);
-			boolean isRanged = !isMelee && SocketedUtil.isDamageSourceRanged(source);
-			
-			EntityLivingBase target = event.getEntityLiving();
-			EntityLivingBase attacker;
-			if(isMelee) attacker = (EntityLivingBase)source.getImmediateSource();
-			else if(isRanged) attacker = (EntityLivingBase)source.getTrueSource();
-			else return;
-			
-			//Dont trigger on self damage if that manages to happen
-			if(target == attacker) return;
-
-			//AttackedActivator handling
-			if(target instanceof EntityPlayer) {
-				handleAttacked(callback, (EntityPlayer)target, attacker, type);
-			}
-			
-			//Return before offensive effects if defensive effects cancelled attack
-			if(callback.getEvent().isCanceled()) {
-				return;
-			}
-			
-			//AttackingActivator handling
-			if(attacker instanceof EntityPlayer && !ActivatableGemEffect.isPerformingEffects((EntityPlayer)attacker)) {
-				handleAttacking(callback, (EntityPlayer)attacker, target, type);
-			}
+		//TODO: FirstAid directlyActivated compat
+		//TODO: could do direct activation of active shield
+	}
+	
+	private static void handleAttacking(DamageCallback callback, EntityPlayer player, EntityLivingBase target, EventType type) {
+		IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
+		if(cachedEffects == null) return;
+		
+		//Handle cached effects
+		for(ActivatableGemEffect effect : cachedEffects.getEffectsForActivator(AttackingActivator.class)) {
+			AttackingActivator activator = (AttackingActivator) effect.getActivator();
+			activator.attemptAttackActivation(effect, callback, player, target, false, type);
 		}
 		
-		private static void handleAttacked(GenericEventCallback<? extends LivingEvent> callback, EntityPlayer player, EntityLivingBase attacker, EventType type) {
-			IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
-			if(cachedEffects == null) return;
-			
-			//Handle cached effects
-			for(ActivatableGemEffect effect : cachedEffects.getEffectsForActivator(AttackedActivator.class)) {
-				AttackedActivator activator = (AttackedActivator) effect.getActivator();
-				activator.attemptAttackActivation(effect, callback, player, attacker, false, type);
-			}
-
-			//TODO: FirstAid directlyActivated compat
-			//TODO: could do direct activation of active shield
-		}
+		//Handle direct activation effects
+		//RLCombat swaps offhand into mainhand before posting LivingAttack for offhand attacks
+		ItemStack weaponStack = player.getHeldItemMainhand();
+		if(weaponStack.isEmpty()) return;
 		
-		private static void handleAttacking(GenericEventCallback<? extends LivingEvent> callback, EntityPlayer player, EntityLivingBase target, EventType type) {
-			IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
-			if(cachedEffects == null) return;
-			
-			//Handle cached effects
-			for(ActivatableGemEffect effect : cachedEffects.getEffectsForActivator(AttackingActivator.class)) {
-				AttackingActivator activator = (AttackingActivator) effect.getActivator();
-				activator.attemptAttackActivation(effect, callback, player, target, false, type);
-			}
-			
-			//Handle direct activation effects
-			//RLCombat swaps offhand into mainhand before posting LivingAttack for offhand attacks
-			ItemStack weaponStack = player.getHeldItemMainhand();
-			if(weaponStack.isEmpty()) return;
-			
-			ISocketable sockets = SocketableHandler.get(weaponStack);
-			if(sockets == null) return;
-			
-			ISlotType attackingHand = SocketedUtil.isOffhandAttack(player) ? SocketedSlotTypes.OFFHAND : SocketedSlotTypes.MAINHAND;
-			for(GenericGemEffect effect : sockets.getAllActiveEffects(attackingHand)) {
-				if(effect instanceof ActivatableGemEffect && ((ActivatableGemEffect)effect).getActivator() instanceof AttackingActivator) {
-					AttackingActivator activator = (AttackingActivator)((ActivatableGemEffect)effect).getActivator();
-					activator.attemptAttackActivation((ActivatableGemEffect)effect, callback, player, target, true, type);
-				}
+		ISocketable sockets = SocketableHandler.get(weaponStack);
+		if(sockets == null) return;
+		
+		ISlotType attackingHand = SocketedUtil.isOffhandAttack(player) ? SocketedSlotTypes.OFFHAND : SocketedSlotTypes.MAINHAND;
+		for(GenericGemEffect effect : sockets.getAllActiveEffects(attackingHand)) {
+			if(effect instanceof ActivatableGemEffect && ((ActivatableGemEffect)effect).getActivator() instanceof AttackingActivator) {
+				AttackingActivator activator = (AttackingActivator)((ActivatableGemEffect)effect).getActivator();
+				activator.attemptAttackActivation((ActivatableGemEffect)effect, callback, player, target, true, type);
 			}
 		}
 	}

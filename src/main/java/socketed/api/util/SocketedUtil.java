@@ -11,9 +11,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EntityDamageSource;
-import net.minecraftforge.event.entity.player.AttackEntityEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import org.apache.logging.log4j.Level;
 import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
@@ -312,14 +309,11 @@ public abstract class SocketedUtil {
         }
     }
 
-    @Mod.EventBusSubscriber
-    public static class EventHandler {
-
-        @SubscribeEvent
-        public static void onAttackEntity(AttackEntityEvent event) {
-            EntityPlayer player = event.getEntityPlayer();
-            if(player == null || player.world.isRemote) return;
-            recordAttackStrength(player, player.getCooledAttackStrength(0.5F));
-        }
+    /**
+     * Called when a player starts attacking an entity, before the attack cooldown is reset
+     */
+    public static void handleAttackEntity(EntityPlayer player) {
+        if(player == null || player.world.isRemote) return;
+        recordAttackStrength(player, player.getCooledAttackStrength(0.5F));
     }
 }

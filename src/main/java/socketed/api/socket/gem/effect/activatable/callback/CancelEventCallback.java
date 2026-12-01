@@ -4,7 +4,7 @@ import net.minecraft.util.DamageSource;
 
 import javax.annotation.Nullable;
 
-public class CancelEventCallback implements IEffectCallback, ICancellableCallback {
+public class CancelEventCallback implements IEffectCallback, ICancellableCallback, IDamageSourceCallback {
 	
 	private boolean cancelled;
 	@Nullable
@@ -28,6 +28,7 @@ public class CancelEventCallback implements IEffectCallback, ICancellableCallbac
 	}
 
 	@Nullable
+	@Override
 	public DamageSource getSource() {
 		return this.source;
 	}

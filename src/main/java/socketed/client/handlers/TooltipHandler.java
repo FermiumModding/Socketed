@@ -8,10 +8,6 @@ import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.EventPriority;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import socketed.api.socket.gem.effect.slot.ISlotType;
@@ -30,14 +26,14 @@ import java.util.List;
 import java.util.Map;
 
 @SideOnly(Side.CLIENT)
-@Mod.EventBusSubscriber(Side.CLIENT)
 public class TooltipHandler {
 
     private static int toolTipIndex = -1;
     
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onItemTooltipEvent(ItemTooltipEvent event) {
-        ItemStack stack = event.getItemStack();
+    /**
+     * Adds socket and gem information to the tooltip of the given stack, should be called before other mods add their tooltips
+     */
+    public static void addTooltips(ItemStack stack, List<String> tooltips) {
         if(stack.isEmpty()) return;
         
         if(!SocketedUtil.hasCompletedLoading(true)) return;
@@ -47,9 +43,8 @@ public class TooltipHandler {
         if(sockets == null) gemType = SocketedUtil.getGemTypeFromItemStack(stack);
         if(sockets == null && gemType == null) return;
 
-        List<String> tooltips = event.getToolTip();
         toolTipIndex = -1;
-        ResourceLocation itemLoc = Item.REGISTRY.getNameForObject(event.getItemStack().getItem());
+        ResourceLocation itemLoc = Item.REGISTRY.getNameForObject(stack.getItem());
         if(itemLoc != null) {
             String itemName = itemLoc.toString();
             for(int i = tooltips.size() - 1; i >= 0; i--) {

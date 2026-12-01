@@ -4,15 +4,11 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.EventPriority;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import socketed.api.common.effectscache.EffectsCacheHandler;
 import socketed.api.common.effectscache.IEffectsCache;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
-import socketed.api.socket.gem.effect.activatable.callback.GenericEventCallback;
+import socketed.api.socket.gem.effect.activatable.callback.DeathCallback;
 import socketed.api.socket.gem.effect.activatable.condition.GenericCondition;
 
 import javax.annotation.Nullable;
@@ -26,14 +22,14 @@ public class KillActivator extends GenericActivator {
 	}
 
 	/**
-	 * Called on LivingDeathEvent when the player is the true source of the killing damage (melee or ranged)
+	 * Called on entity death when the player is the true source of the killing damage (melee or ranged)
 	 * If the callback is cancelled, cancels the death and sets the killed entity's health to a minimum of 1.0
 	 * @param effect the effect parent of this activator
-	 * @param callback the LivingDeathEvent callback, allows conditions such as Damage Source and effects to cancel the death
+	 * @param callback the death callback, allows conditions such as Damage Source and effects to cancel the death
 	 * @param player the player that is the source of the effect
 	 * @param killed the entity that was killed
 	 */
-	protected void attemptKillActivation(ActivatableGemEffect effect, GenericEventCallback<LivingDeathEvent> callback, EntityPlayer player, EntityLivingBase killed) {
+	protected void attemptKillActivation(ActivatableGemEffect effect, DeathCallback callback, EntityPlayer player, EntityLivingBase killed) {
 		if(this.testCondition(callback, player, killed)) {
 			effect.affectTargets(callback, player, killed);
 		}
@@ -49,33 +45,26 @@ public class KillActivator extends GenericActivator {
 		return TYPE_NAME;
 	}
 
-	@Mod.EventBusSubscriber
-	public static class EventHandler {
+	/**
+	 * Handling for KillActivators, called when an entity dies, should not be called if another mod already prevented the death
+	 */
+	public static void handleDeath(DeathCallback callback) {
+		EntityLivingBase killed = callback.getKilled();
+		if(killed == null || killed.world.isRemote) return;
+		if(callback.getSource() == null) return;
+		if(!(callback.getSource().getTrueSource() instanceof EntityPlayer)) return;
+		EntityPlayer player = (EntityPlayer)callback.getSource().getTrueSource();
+		if(player == killed) return;
 
-		/**
-		 * Event handling for KillActivators
-		 * LOW priority and ignores canceled events so it does not trigger if another mod prevents the death
-		 */
-		@SubscribeEvent(priority = EventPriority.LOW)
-		public static void onLivingDeath(LivingDeathEvent event) {
-			EntityLivingBase killed = event.getEntityLiving();
-			if(killed == null || killed.world.isRemote) return;
-			if(event.getSource() == null) return;
-			if(!(event.getSource().getTrueSource() instanceof EntityPlayer)) return;
-			EntityPlayer player = (EntityPlayer)event.getSource().getTrueSource();
-			if(player == killed) return;
+		IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
+		if(cachedEffects == null) return;
 
-			IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
-			if(cachedEffects == null) return;
+		for(ActivatableGemEffect effect : cachedEffects.getEffectsForActivator(KillActivator.class)) {
+			((KillActivator)effect.getActivator()).attemptKillActivation(effect, callback, player, killed);
 
-			GenericEventCallback<LivingDeathEvent> callback = new GenericEventCallback<>(event);
-			for(ActivatableGemEffect effect : cachedEffects.getEffectsForActivator(KillActivator.class)) {
-				((KillActivator)effect.getActivator()).attemptKillActivation(effect, callback, player, killed);
-
-				if(event.isCanceled()) {
-					if(killed.getHealth() <= 0.0F) killed.setHealth(1.0F);
-					return;
-				}
+			if(callback.isCancelled()) {
+				if(killed.getHealth() <= 0.0F) killed.setHealth(1.0F);
+				return;
 			}
 		}
 	}

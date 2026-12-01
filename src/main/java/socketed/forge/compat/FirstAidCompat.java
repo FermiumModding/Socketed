@@ -8,11 +8,10 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.util.DamageSource;
-import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import socketed.api.common.effectscache.EffectsCacheHandler;
 import socketed.api.common.effectscache.IEffectsCache;
-import socketed.api.socket.gem.effect.activatable.callback.GenericEventCallback;
+import socketed.api.socket.gem.effect.activatable.callback.DamageCallback;
 import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
 import socketed.common.socket.gem.effect.activatable.activator.AttackActivator;
 import socketed.common.socket.gem.effect.activatable.activator.AttackedActivator;
@@ -38,10 +37,14 @@ public class FirstAidCompat {
             }
         }
 
-        handleEvent(event, event.getSource(), new GenericEventCallback<>(event), hitParts);
+        if(event.getEntityLiving() == null) return;
+        //FirstAid damage has already been applied to the model, so the amount is not modifiable
+        DamageCallback callback = new DamageCallback(event.getEntityLiving(), event.getSource(), 0.0F, false, event.isCanceled());
+        handleEvent(event, event.getSource(), callback, hitParts);
+        if(event.isCancelable()) event.setCanceled(callback.isCancelled());
     }
 
-    public static void handleEvent(FirstAidLivingDamageEvent event, DamageSource source, GenericEventCallback<? extends LivingEvent> callback, Set<EntityEquipmentSlot> hitParts) {
+    public static void handleEvent(FirstAidLivingDamageEvent event, DamageSource source, DamageCallback callback, Set<EntityEquipmentSlot> hitParts) {
         if(event.getEntityLiving() == null) return;
         if(event.getEntityLiving().world.isRemote) return;
         if(!(event.getEntityLiving() instanceof EntityPlayer)) return; //First Aid only works for players
@@ -64,7 +67,7 @@ public class FirstAidCompat {
         handleAttacked(callback, (EntityPlayer)target, attacker, hitParts);
     }
 
-    private static void handleAttacked(GenericEventCallback<? extends LivingEvent> callback, EntityPlayer player, EntityLivingBase attacker, Set<EntityEquipmentSlot> hitEquipmentSlots) {
+    private static void handleAttacked(DamageCallback callback, EntityPlayer player, EntityLivingBase attacker, Set<EntityEquipmentSlot> hitEquipmentSlots) {
         IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
         if(cachedEffects == null) return;
 

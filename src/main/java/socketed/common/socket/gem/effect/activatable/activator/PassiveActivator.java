@@ -4,9 +4,6 @@ import com.google.gson.annotations.SerializedName;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
 import socketed.api.common.effectscache.EffectsCacheHandler;
@@ -29,7 +26,7 @@ public class PassiveActivator extends GenericActivator {
 	}
 	
 	/**
-	 * Called on LivingUpdateEvent for players
+	 * Called every tick for players
 	 * No callback
 	 * @param effect the effect parent of this activator
 	 * @param player the player that is the source of the effect
@@ -65,24 +62,17 @@ public class PassiveActivator extends GenericActivator {
 		return false;
 	}
 	
-	@Mod.EventBusSubscriber
-	public static class EventHandler {
-		
-		/**
-		 * Event handling for PassiveActivators
-		 */
-		@SubscribeEvent
-		public static void onPlayerUpdate(LivingEvent.LivingUpdateEvent event) {
-			if(!(event.getEntityLiving() instanceof EntityPlayer)) return;
-			if(event.getEntityLiving().world.isRemote) return;
-			EntityPlayer player = (EntityPlayer)event.getEntityLiving();
-			
-			IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
-			if(cachedEffects == null) return;
+	/**
+	 * Handling for PassiveActivators, called every tick for players
+	 */
+	public static void handlePlayerTick(EntityPlayer player) {
+		if(player.world.isRemote) return;
 
-			for(ActivatableGemEffect effect : cachedEffects.getEffectsForActivator(PassiveActivator.class)) {
-				((PassiveActivator)effect.getActivator()).attemptPassiveActivation(effect, player);
-			}
+		IEffectsCache cachedEffects = EffectsCacheHandler.get(player);
+		if(cachedEffects == null) return;
+
+		for(ActivatableGemEffect effect : cachedEffects.getEffectsForActivator(PassiveActivator.class)) {
+			((PassiveActivator)effect.getActivator()).attemptPassiveActivation(effect, player);
 		}
 	}
 }
