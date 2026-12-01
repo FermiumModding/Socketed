@@ -14,6 +14,7 @@ import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
 import socketed.SocketedCommon;
+import socketed.common.attributes.AttributeNames;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
@@ -61,9 +62,12 @@ public class AttributeGemEffect extends GenericGemEffect {
         this.modifier = new AttributeModifier(UUID.randomUUID(), SocketedCommon.MODID + "GemEffect", this.amountRange.generateValue(), this.operation);
     }
     
+    /**
+     * @return the attribute name for this version, configs can use the name or id from any version
+     */
     @Nonnull
     public String getAttribute() {
-        return this.attributeName;
+        return AttributeNames.resolve(this.attributeName);
     }
     
     @Nonnull

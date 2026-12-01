@@ -1,5 +1,8 @@
 package socketed.api.util;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.state.IBlockState;
+import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -59,6 +62,17 @@ public class ItemReference {
     @Nullable
     public Item getItem() {
         return this.item;
+    }
+
+    /**
+     * @return an ItemStack representing the given block state, or ItemStack.EMPTY if the block has no item form
+     */
+    public static ItemStack stackForBlock(IBlockState state) {
+        Block block = state.getBlock();
+        Item item = Item.getItemFromBlock(block);
+        if(item == Items.AIR) return ItemStack.EMPTY;
+        int meta = item.getHasSubtypes() ? block.damageDropped(state) : 0;
+        return new ItemStack(item, 1, meta);
     }
 
     public ItemStack createStack() {
