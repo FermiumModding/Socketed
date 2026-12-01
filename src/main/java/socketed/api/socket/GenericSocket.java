@@ -1,11 +1,10 @@
 package socketed.api.socket;
 
-import net.minecraft.client.resources.I18n;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 import socketed.Socketed;
 import socketed.api.socket.gem.GemInstance;
 import socketed.api.socket.gem.GemType;
@@ -178,7 +177,6 @@ public class GenericSocket {
     /**
      * @return The resourcelocation of the texture to render in the socketing gui
      */
-    @SideOnly(Side.CLIENT)
     @Nonnull
     public ResourceLocation getSocketTexture() {
         if(this.isEmpty()) return GENERIC_EMPTY_TEXTURE;
@@ -188,9 +186,10 @@ public class GenericSocket {
     /**
      * @return the tooltip to be displayed when hovering over this socket in gui while empty
      */
-    @SideOnly(Side.CLIENT)
     @Nonnull
-    public String getSocketTooltip() {
-        return TextFormatting.GOLD + I18n.format("socketed.tooltip.generic");
+    public ITextComponent getSocketTooltip() {
+        ITextComponent tooltip = new TextComponentTranslation("socketed.tooltip.generic");
+        tooltip.getStyle().setColor(TextFormatting.GOLD);
+        return tooltip;
     }
 }

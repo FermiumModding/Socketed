@@ -1,9 +1,9 @@
 package socketed.common.socket.gem.effect.activatable.activator;
 
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
 import socketed.api.socket.gem.effect.activatable.callback.IEffectCallback;
@@ -33,10 +33,9 @@ public class MultiEffectActivator extends GenericActivator {
 		}
 	}
 	
-	@SideOnly(Side.CLIENT)
 	@Override
-	public String getTooltipString() {
-		return "";
+	public ITextComponent getTooltipComponent() {
+		return new TextComponentString("");
 	}
 	
 	@Override

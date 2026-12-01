@@ -1,14 +1,14 @@
 package socketed.common.socket.gem.effect.activatable;
 
 import com.google.gson.annotations.SerializedName;
-import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import socketed.Socketed;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
@@ -19,6 +19,7 @@ import socketed.api.socket.gem.effect.activatable.target.GenericTarget;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
 
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
@@ -43,23 +44,20 @@ public class MultiEffectGemEffect extends ActivatableGemEffect {
         }
     }
     
-    @SideOnly(Side.CLIENT)
+    @Nonnull
     @Override
-    public String getTooltip(boolean onItem) {
-        StringBuilder tooltip;
-        if(this.getTooltipKey() == null) {
-            tooltip = new StringBuilder();
-            for(GenericGemEffect effect : this.effects) {
-                tooltip.append(effect.getTooltip(onItem)).append(" ");
-            }
+    public ITextComponent getTooltip(boolean onItem) {
+        if(this.getTooltipKey() != null) return new TextComponentTranslation(this.getTooltipKey());
+        ITextComponent tooltip = new TextComponentString("");
+        for(GenericGemEffect effect : this.effects) {
+            tooltip.appendSibling(effect.getTooltip(onItem)).appendText(" ");
         }
-        else tooltip = new StringBuilder(I18n.format(this.getTooltipKey()));
-        return tooltip.toString();
+        return tooltip;
     }
-    
-    @SideOnly(Side.CLIENT)
-    public String getTooltipString() {
-        return "";
+
+    @Override
+    public ITextComponent getTooltipComponent() {
+        return new TextComponentString("");
     }
 
     @Override

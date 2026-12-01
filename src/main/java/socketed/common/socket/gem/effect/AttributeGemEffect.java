@@ -1,7 +1,6 @@
 package socketed.common.socket.gem.effect;
 
 import com.google.gson.annotations.SerializedName;
-import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.EntityLiving;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
@@ -11,8 +10,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import socketed.Socketed;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.slot.ISlotType;
@@ -76,32 +76,33 @@ public class AttributeGemEffect extends GenericGemEffect {
         return this.modifier;
     }
     
-    @SideOnly(Side.CLIENT)
+    @Nonnull
     @Override
-    public String getTooltip(boolean onItem) {
+    public ITextComponent getTooltip(boolean onItem) {
         //TODO: merge with RandomValueRange.getTooltip(operation)
+        ITextComponent attributeName = new TextComponentTranslation("attribute.name." + this.getAttribute());
         if(onItem) {
             AttributeModifier modifier = this.getModifier();
-            if(modifier == null) return "";
+            if(modifier == null) return new TextComponentString("");
             double amount = modifier.getAmount() * (modifier.getOperation() == 0 ? 1.0D : 100.0D);
-            if(amount > 0.0D) return I18n.format("attribute.modifier.plus." + modifier.getOperation(), ItemStack.DECIMALFORMAT.format(amount), I18n.format("attribute.name." + this.getAttribute()));
-            else if (amount < 0.0D) return I18n.format("attribute.modifier.take." + modifier.getOperation(), ItemStack.DECIMALFORMAT.format(-amount), I18n.format("attribute.name." + this.getAttribute()));
-            else return "";
+            if(amount > 0.0D) return new TextComponentTranslation("attribute.modifier.plus." + modifier.getOperation(), ItemStack.DECIMALFORMAT.format(amount), attributeName);
+            else if (amount < 0.0D) return new TextComponentTranslation("attribute.modifier.take." + modifier.getOperation(), ItemStack.DECIMALFORMAT.format(-amount), attributeName);
+            else return new TextComponentString("");
         }
         else {
             if(this.getAmountRange().getMax() == this.getAmountRange().getMin()) {
                 double amount = this.getAmountRange().getMin() * (this.getOperation() == 0 ? 1.0D : 100.0D);
-                if(amount > 0.0D) return I18n.format("attribute.modifier.plus." + this.getOperation(), ItemStack.DECIMALFORMAT.format(amount), I18n.format("attribute.name." + this.getAttribute()));
-                else if(amount < 0.0D) return I18n.format("attribute.modifier.take." + this.getOperation(), ItemStack.DECIMALFORMAT.format(-amount), I18n.format("attribute.name." + this.getAttribute()));
-                else return "";
+                if(amount > 0.0D) return new TextComponentTranslation("attribute.modifier.plus." + this.getOperation(), ItemStack.DECIMALFORMAT.format(amount), attributeName);
+                else if(amount < 0.0D) return new TextComponentTranslation("attribute.modifier.take." + this.getOperation(), ItemStack.DECIMALFORMAT.format(-amount), attributeName);
+                else return new TextComponentString("");
             }
             else {
                 double min = this.getAmountRange().getMin() * (this.getOperation() == 0 ? 1.0D : 100.0D);
                 double max = this.getAmountRange().getMax() * (this.getOperation() == 0 ? 1.0D : 100.0D);
-                if(min >= 0.0D) return I18n.format("socketed.modifier.plus.plus." + this.getOperation(), ItemStack.DECIMALFORMAT.format(min), ItemStack.DECIMALFORMAT.format(max), I18n.format("attribute.name." + this.getAttribute()));
-                else if(min < 0.0D && max >=0.0D) return I18n.format("socketed.modifier.take.plus." + this.getOperation(), ItemStack.DECIMALFORMAT.format(-min), ItemStack.DECIMALFORMAT.format(max), I18n.format("attribute.name." + this.getAttribute()));
-                else if(min < 0.0D && max < 0.0D) return I18n.format("socketed.modifier.take.take." + this.getOperation(), ItemStack.DECIMALFORMAT.format(-min), ItemStack.DECIMALFORMAT.format(-max), I18n.format("attribute.name." + this.getAttribute()));
-                return "";
+                if(min >= 0.0D) return new TextComponentTranslation("socketed.modifier.plus.plus." + this.getOperation(), ItemStack.DECIMALFORMAT.format(min), ItemStack.DECIMALFORMAT.format(max), attributeName);
+                else if(min < 0.0D && max >=0.0D) return new TextComponentTranslation("socketed.modifier.take.plus." + this.getOperation(), ItemStack.DECIMALFORMAT.format(-min), ItemStack.DECIMALFORMAT.format(max), attributeName);
+                else if(min < 0.0D && max < 0.0D) return new TextComponentTranslation("socketed.modifier.take.take." + this.getOperation(), ItemStack.DECIMALFORMAT.format(-min), ItemStack.DECIMALFORMAT.format(-max), attributeName);
+                return new TextComponentString("");
             }
         }
     }

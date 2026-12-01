@@ -1,11 +1,11 @@
 package socketed.api.socket.gem.effect.activatable;
 
 import com.google.gson.annotations.SerializedName;
-import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentString;
+import net.minecraft.util.text.TextComponentTranslation;
 import socketed.Socketed;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
@@ -52,22 +52,21 @@ public abstract class ActivatableGemEffect extends GenericGemEffect {
         return this.tooltipKey;
     }
     
-    @SideOnly(Side.CLIENT)
+    @Nonnull
     @Override
-    public String getTooltip(boolean onItem) {
-        StringBuilder tooltip;
-        if(this.getTooltipKey() == null) {
-            tooltip = new StringBuilder(this.getTooltipString()).append(" ").append(this.activator.getTooltipString());
-            for(GenericTarget target : this.targets) {
-                tooltip.append(" ").append(target.getTooltipString());
-            }
+    public ITextComponent getTooltip(boolean onItem) {
+        if(this.getTooltipKey() != null) return new TextComponentTranslation(this.getTooltipKey());
+        ITextComponent tooltip = new TextComponentString("")
+                .appendSibling(this.getTooltipComponent())
+                .appendText(" ")
+                .appendSibling(this.activator.getTooltipComponent());
+        for(GenericTarget target : this.targets) {
+            tooltip.appendText(" ").appendSibling(target.getTooltipComponent());
         }
-        else tooltip = new StringBuilder(I18n.format(this.getTooltipKey()));
-        return tooltip.toString();
+        return tooltip;
     }
     
-    @SideOnly(Side.CLIENT)
-    public abstract String getTooltipString();
+    public abstract ITextComponent getTooltipComponent();
     
     /**
      * Handles allowing targets to apply this effect to specific entities

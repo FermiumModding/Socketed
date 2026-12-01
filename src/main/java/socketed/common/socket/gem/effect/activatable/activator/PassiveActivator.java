@@ -1,13 +1,12 @@
 package socketed.common.socket.gem.effect.activatable.activator;
 
 import com.google.gson.annotations.SerializedName;
-import net.minecraft.client.resources.I18n;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 import socketed.Socketed;
 import socketed.api.socket.gem.effect.activatable.activator.GenericActivator;
 import socketed.api.common.capabilities.effectscache.CapabilityEffectsCacheHandler;
@@ -43,10 +42,9 @@ public class PassiveActivator extends GenericActivator {
 		}
 	}
 	
-	@SideOnly(Side.CLIENT)
 	@Override
-	public String getTooltipString() {
-		return I18n.format("socketed.tooltip.activator.passive", this.activationRate);
+	public ITextComponent getTooltipComponent() {
+		return new TextComponentTranslation("socketed.tooltip.activator.passive", this.activationRate);
 	}
 	
 	@Override

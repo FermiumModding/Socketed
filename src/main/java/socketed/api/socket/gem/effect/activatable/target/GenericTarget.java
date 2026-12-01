@@ -3,8 +3,7 @@ package socketed.api.socket.gem.effect.activatable.target;
 import com.google.gson.annotations.SerializedName;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.util.text.ITextComponent;
 import socketed.Socketed;
 import socketed.api.socket.gem.effect.activatable.ActivatableGemEffect;
 import socketed.api.socket.gem.effect.activatable.callback.IEffectCallback;
@@ -43,8 +42,7 @@ public abstract class GenericTarget {
 		return this.condition == null || this.condition.testCondition(callback, playerSource, effectTarget);
 	}
 	
-	@SideOnly(Side.CLIENT)
-	public abstract String getTooltipString();
+	public abstract ITextComponent getTooltipComponent();
 	
 	/**
 	 * @return the user readable type name for the subclass used for deserialization

@@ -1,10 +1,9 @@
 package socketed.api.socket;
 
-import net.minecraft.client.resources.I18n;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
 import socketed.Socketed;
 import socketed.api.util.SocketedUtil;
 import socketed.api.socket.gem.GemInstance;
@@ -94,7 +93,6 @@ public class TieredSocket extends GenericSocket {
     /**
      * @return The resourcelocation of the texture to render in the socketing gui
      */
-    @SideOnly(Side.CLIENT)
     @Nonnull
     public ResourceLocation getSocketTexture() {
         switch(this.getTier()) {
@@ -111,16 +109,15 @@ public class TieredSocket extends GenericSocket {
     /**
      * @return the tooltip to be displayed when hovering over this socket in gui while empty
      */
-    @SideOnly(Side.CLIENT)
     @Nonnull
-    public String getSocketTooltip() {
+    public ITextComponent getSocketTooltip() {
         switch(this.getTier()) {
-            case 0: return I18n.format("socketed.tooltip.tier_0");
-            case 1: return I18n.format("socketed.tooltip.tier_1");
-            case 2: return I18n.format("socketed.tooltip.tier_2");
-            case 3: return I18n.format("socketed.tooltip.tier_3");
-            case 4: return I18n.format("socketed.tooltip.tier_4");
-            case 5: return I18n.format("socketed.tooltip.tier_5");
+            case 0: return new TextComponentTranslation("socketed.tooltip.tier_0");
+            case 1: return new TextComponentTranslation("socketed.tooltip.tier_1");
+            case 2: return new TextComponentTranslation("socketed.tooltip.tier_2");
+            case 3: return new TextComponentTranslation("socketed.tooltip.tier_3");
+            case 4: return new TextComponentTranslation("socketed.tooltip.tier_4");
+            case 5: return new TextComponentTranslation("socketed.tooltip.tier_5");
         }
         return super.getSocketTooltip();
     }

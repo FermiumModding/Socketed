@@ -5,6 +5,8 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -84,9 +86,9 @@ public class TooltipHandler {
                         
                         //Description Per Effect
                         for(GenericGemEffect effect : combination.getGemEffectsForStack(stack)) {
-                            String effectTooltip = effect.getTooltip(true);
-                            if(effectTooltip != null && !effectTooltip.isEmpty()) {
-                                insertTooltip(tooltips, "  " + combinationType.getColor() + effectTooltip + TextFormatting.RESET);
+                            ITextComponent effectTooltip = effect.getTooltip(true);
+                            if(!isEmpty(effectTooltip)) {
+                                insertTooltip(tooltips, "  " + formatColored(combinationType.getColor(), effectTooltip) + TextFormatting.RESET);
                             }
                         }
                     }
@@ -106,9 +108,9 @@ public class TooltipHandler {
                             
                             //Description Per Effect
                             for(GenericGemEffect effect : gemInstance.getGemEffectsForStack(stack)) {
-                                String effectTooltip = effect.getTooltip(true);
-                                if(effectTooltip != null && !effectTooltip.isEmpty()) {
-                                    tipsForType.add("  " + gemType.getColor() + effectTooltip + TextFormatting.RESET);
+                                ITextComponent effectTooltip = effect.getTooltip(true);
+                                if(!isEmpty(effectTooltip)) {
+                                    tipsForType.add("  " + formatColored(gemType.getColor(), effectTooltip) + TextFormatting.RESET);
                                 }
                             }
                             mappedTips.put(gemType, tipsForType);
@@ -138,13 +140,29 @@ public class TooltipHandler {
             else {
                 //Description Per Effect
                 for(GenericGemEffect effect : gemType.getEffects()) {
-                    String effectTooltip = effect.getTooltip(false);
-                    if(effectTooltip != null && !effectTooltip.isEmpty()) {
-                        insertTooltip(tooltips, "  " + gemType.getColor() + ISlotType.getSlotTooltip(effect.getSlotType()) + " " + effectTooltip + TextFormatting.RESET);
+                    ITextComponent effectTooltip = effect.getTooltip(false);
+                    if(!isEmpty(effectTooltip)) {
+                        insertTooltip(tooltips, "  " + formatColored(gemType.getColor(), ISlotType.getSlotTooltip(effect.getSlotType()), new TextComponentString(" "), effectTooltip) + TextFormatting.RESET);
                     }
                 }
             }
         }
+    }
+
+    private static boolean isEmpty(ITextComponent component) {
+        return component == null || component.getUnformattedText().trim().isEmpty();
+    }
+
+    /**
+     * Formats the given components with the color applied as a parent style, so it persists across every part of the components
+     */
+    private static String formatColored(TextFormatting color, ITextComponent... components) {
+        ITextComponent root = new TextComponentString("");
+        root.getStyle().setColor(color);
+        for(ITextComponent component : components) {
+            root.appendSibling(component);
+        }
+        return root.getFormattedText();
     }
 
     private static void insertTooltip(List<String> tooltips, String tooltip) {

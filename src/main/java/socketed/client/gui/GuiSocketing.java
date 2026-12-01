@@ -72,7 +72,7 @@ public class GuiSocketing extends GuiContainer {
                     if(itemSockets != null && itemSockets.getSocketCount() > 0) {
                         GenericSocket socket = itemSockets.getSocketAt(slot.getSlotIndex() - 1);
                         if(socket != null) {
-                            GuiUtils.drawHoveringText(Collections.singletonList("  " + TextFormatting.BOLD + socket.getSocketTooltip() + TextFormatting.RESET), mouseX, mouseY, width, height, 300, fontRenderer);
+                            GuiUtils.drawHoveringText(Collections.singletonList("  " + TextFormatting.BOLD + socket.getSocketTooltip().getFormattedText() + TextFormatting.RESET), mouseX, mouseY, width, height, 300, fontRenderer);
                         }
                     }
                 }

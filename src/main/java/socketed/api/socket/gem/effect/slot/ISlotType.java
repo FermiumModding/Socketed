@@ -1,10 +1,9 @@
 package socketed.api.socket.gem.effect.slot;
 
-import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentTranslation;
 
 import java.util.Set;
 
@@ -32,10 +31,9 @@ public interface ISlotType {
 	String getTooltipKey();
 	
 	/**
-	 * @return the translated tooltip for the given ISlotType
+	 * @return the tooltip component for the given ISlotType
 	 */
-	@SideOnly(Side.CLIENT)
-	static String getSlotTooltip(ISlotType slotType) {
-		return I18n.format("socketed.tooltip.slottype." + slotType.getTooltipKey());
+	static ITextComponent getSlotTooltip(ISlotType slotType) {
+		return new TextComponentTranslation("socketed.tooltip.slottype." + slotType.getTooltipKey());
 	}
 }

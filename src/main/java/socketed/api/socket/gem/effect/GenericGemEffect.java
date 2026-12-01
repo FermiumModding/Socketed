@@ -4,8 +4,7 @@ import com.google.gson.annotations.SerializedName;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.util.text.ITextComponent;
 import socketed.Socketed;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 
@@ -31,8 +30,8 @@ public abstract class GenericGemEffect {
         return this.slotType;
     }
     
-    @SideOnly(Side.CLIENT)
-    public abstract String getTooltip(boolean onItem);
+    @Nonnull
+    public abstract ITextComponent getTooltip(boolean onItem);
     
     /**
      * @return the user readable type name for the subclass used for deserialization

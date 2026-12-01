@@ -1,8 +1,7 @@
 package socketed.common.socket.gem.effect.activatable.activator;
 
-import net.minecraft.client.resources.I18n;
-import net.minecraftforge.fml.relauncher.Side;
-import net.minecraftforge.fml.relauncher.SideOnly;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TextComponentTranslation;
 import socketed.Socketed;
 import socketed.api.socket.gem.effect.activatable.condition.GenericCondition;
 import socketed.common.compat.CompatUtil;
@@ -26,10 +25,9 @@ public class AttackedActivator extends AttackActivator {
 		return valid;
 	}
 
-	@SideOnly(Side.CLIENT)
 	@Override
-	public String getTooltipString() {
-		return I18n.format("socketed.tooltip.activator.attacked");
+	public ITextComponent getTooltipComponent() {
+		return new TextComponentTranslation("socketed.tooltip.activator.attacked");
 	}
 	
 	@Override
