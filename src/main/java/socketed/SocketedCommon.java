@@ -17,7 +17,7 @@ public class SocketedCommon {
 
     public static final String MODID = "socketed";
     public static final String MODNAME = "Socketed";
-    public static final String VERSION = "1.0.1";
+    public static final String VERSION = "1.1.0";
     public static final Logger LOGGER = LogManager.getLogger(MODNAME);
 
     private static final List<ISocketedAddon> addons = new ArrayList<>();
