@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
 import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
-import socketed.common.config.ForgeConfig;
+import socketed.common.config.SocketedConfig;
 
 @Mixin(ContainerRepair.class)
 public abstract class ContainerRepairMixin {
@@ -26,7 +26,7 @@ public abstract class ContainerRepairMixin {
             at = @At("RETURN")
     )
     private void socketed_vanillaContainerRepair_updateRepairOutput(CallbackInfo ci) {
-        if(!ForgeConfig.COMMON.enchantmentLock) return;
+        if(!SocketedConfig.enchantmentLock()) return;
         ItemStack output = this.outputSlot.getStackInSlot(0);
         if(output.isEmpty() || !output.isItemEnchanted()) return;
 

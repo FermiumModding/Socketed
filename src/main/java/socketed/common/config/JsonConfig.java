@@ -226,7 +226,7 @@ public class JsonConfig {
                     return;
                 }
             }
-            if(ForgeConfig.COMMON.onlyUseDefaults) {
+            if(SocketedConfig.onlyUseDefaults()) {
                 Map<String, GemType> defaultMap = DefaultJsonConfig.getDefaultGemTypes();
                 for(Map.Entry<String, GemType> entry : defaultMap.entrySet()) {
                     GemType gemType = entry.getValue();
@@ -292,7 +292,7 @@ public class JsonConfig {
                     return;
                 }
             }
-            if(ForgeConfig.COMMON.onlyUseDefaults) {
+            if(SocketedConfig.onlyUseDefaults()) {
                 Map<String, GemCombinationType> defaultMap = DefaultJsonConfig.getDefaultGemCombinationTypes();
                 for(Map.Entry<String, GemCombinationType> entry : defaultMap.entrySet()) {
                     GemCombinationType gemCombination = entry.getValue();

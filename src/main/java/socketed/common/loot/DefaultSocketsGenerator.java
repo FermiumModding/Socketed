@@ -4,7 +4,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
 import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
-import socketed.common.config.ForgeConfig;
+import socketed.common.config.SocketedConfig;
+import socketed.common.config.SocketableConfig;
+import socketed.common.config.AddSocketsConfig;
 import socketed.api.socket.TieredSocket;
 
 import java.util.Random;
@@ -54,33 +56,33 @@ public class DefaultSocketsGenerator {
     }
 
     private static int getRollAmount(ItemStack stack) {
-        String socketableType = ForgeConfig.SOCKETABLES.getSocketableType(stack);
-        return socketableType == null ? 0 : ForgeConfig.ADD_SOCKETS.getSocketRollCount(socketableType);
+        String socketableType = SocketableConfig.getSocketableType(stack);
+        return socketableType == null ? 0 : AddSocketsConfig.getSocketRollCount(socketableType);
     }
 
     private static float getRollChance(ItemStack stack) {
         Item item = stack.getItem();
 
         //Override by item
-        float chance = ForgeConfig.ADD_SOCKETS.getSocketRollChance(item);
+        float chance = AddSocketsConfig.getSocketRollChance(item);
         if(chance >= 0) return chance;
 
         //Vanilla enchanting always uses enchantability divided by 4, so we do the same.
         //Items without a material will have tier 0 and use base chance only
         float enchantabilityTier = (float)item.getItemEnchantability(stack) / 4.0F;
-        return ForgeConfig.ADD_SOCKETS.socketRollBaseChance + enchantabilityTier * ForgeConfig.ADD_SOCKETS.socketRollChancePerEnchantabilityTier;
+        return SocketedConfig.socketRollBaseChance() + enchantabilityTier * SocketedConfig.socketRollChancePerEnchantabilityTier();
     }
 
     private static int getRandomTierForSocket() {
         //Weighted roll
         int totalWeights = 0;
-        for(int weight : ForgeConfig.ADD_SOCKETS.socketTierWeights) {
+        for(int weight : SocketedConfig.socketTierWeights()) {
             totalWeights += weight;
         }
 
         int randWeight = RAND.nextInt(totalWeights);
-        for(int i = 0; i < ForgeConfig.ADD_SOCKETS.socketTierWeights.length; i++) {
-            randWeight -= ForgeConfig.ADD_SOCKETS.socketTierWeights[i];
+        for(int i = 0; i < SocketedConfig.socketTierWeights().length; i++) {
+            randWeight -= SocketedConfig.socketTierWeights()[i];
             if(randWeight < 0) return i;
         }
         return 0;
@@ -90,28 +92,28 @@ public class DefaultSocketsGenerator {
         
         MERCHANT {
             @Override public float getChance() {
-                return ForgeConfig.ADD_SOCKETS.chanceOnMerchant;
+                return SocketedConfig.chanceOnMerchant();
             }
             @Override public int getMaxSockets() {
-                return ForgeConfig.ADD_SOCKETS.maxSocketsOnMerchant;
+                return SocketedConfig.maxSocketsOnMerchant();
             }
         },
         
         LOOT {
             @Override public float getChance() {
-                return ForgeConfig.ADD_SOCKETS.chanceOnLootGen;
+                return SocketedConfig.chanceOnLootGen();
             }
             @Override public int getMaxSockets() {
-                return ForgeConfig.ADD_SOCKETS.maxSocketsOnLootGen;
+                return SocketedConfig.maxSocketsOnLootGen();
             }
         },
         
         MOB_DROP {
             @Override public float getChance() {
-                return ForgeConfig.ADD_SOCKETS.chanceOnMobDrop;
+                return SocketedConfig.chanceOnMobDrop();
             }
             @Override public int getMaxSockets() {
-                return ForgeConfig.ADD_SOCKETS.maxSocketsOnMobDrop;
+                return SocketedConfig.maxSocketsOnMobDrop();
             }
         }
     }

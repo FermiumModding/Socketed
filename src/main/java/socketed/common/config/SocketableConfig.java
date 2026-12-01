@@ -2,7 +2,6 @@ package socketed.common.config;
 
 import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.*;
-import net.minecraftforge.common.config.Config;
 import org.apache.logging.log4j.Level;
 import socketed.Socketed;
 import socketed.api.util.ItemMatcherType;
@@ -36,53 +35,20 @@ public class SocketableConfig {
 		SocketableConfig.defaultItemTypes.put("SHIELD", new SocketableType(v -> v instanceof ItemShield));
 	}
 	
-	@Config.Comment(
-			"Defaults are predefined item types that can receive sockets, remove the entry to disable" + "\n" +
-					"Additional item types can be defined to allow for socketing other items" + "\n" +
-					"Additional Types Pattern: <TYPENAME>;<MATCHER>;<Values>" + "\n" +
-					"Available Matchers:" + "\n" +
-					"  ITEMID: matches exact item ids, comma separated, such as minecraft:stick,minecraft:blaze_rod" + "\n" +
-					"  MODID: matches all items from the given mod ids, comma separated, such as spartanweaponry,spartanfire" + "\n" +
-					"  CLASS: matches items that are an instance of the given classes, comma separated, such as net.minecraft.item.ItemTool" + "\n" +
-					"  REGEX: matches item ids against a single regex, use | for alternatives" + "\n" +
-					"If an item matches multiple entries, the first one in this list is used")
-	@Config.Name("Socketable Item Type Definitions")
-	public String[] itemTypesConfig = {
-			"HELMET",
-			"CHESTPLATE",
-			"LEGGINGS",
-			"BOOTS",
-			"SWORD",
-			"FISHING_ROD",
-			"BOW",
-			"AXE",
-			"PICKAXE",
-			"HOE",
-			"SHOVEL",
-			"SHIELD",
-			//"BATTLEAXE;REGEX;(mujmajnkraftsbettersurvival\\:item.*battleaxe)|(spartan(defiled|fire|weaponry)\\:battleaxe.*)",
-			//"BS_WEAPON;REGEX;mujmajnkraftsbettersurvival\\:item.*(dagger|nunchaku|hammer|battleaxe)",
-			//"SW_CROSSBOW;REGEX;spartan(defiled|fire|weaponry)\\:crossbow.*"
-	};
-	
-	@Config.Comment("If socketable item type definitions added by addon mods should be used")
-	@Config.Name("Allow Forced Socketable Item Types")
-	public boolean allowForcedItemTypes = true;
-	
-	private volatile Map<String, SocketableType> enabledItemTypes = null;
-	private final Map<Item, Optional<String>> cachedItemResults = new ConcurrentHashMap<>();
+	private static volatile Map<String, SocketableType> enabledItemTypes = null;
+	private static final Map<Item, Optional<String>> cachedItemResults = new ConcurrentHashMap<>();
 
 	@Nullable
-	public String getSocketableType(ItemStack stack) {
+	public static String getSocketableType(ItemStack stack) {
 		if(stack == null || stack.isEmpty()) return null;
 		//Cache results to help reduce impact of repeated regex checks
-		Optional<String> cached = this.cachedItemResults.get(stack.getItem());
+		Optional<String> cached = SocketableConfig.cachedItemResults.get(stack.getItem());
 		if(cached != null) return cached.orElse(null);
 
-		Map<String, SocketableType> itemTypes = this.enabledItemTypes;
+		Map<String, SocketableType> itemTypes = SocketableConfig.enabledItemTypes;
 		if(itemTypes == null) {
-			itemTypes = this.parseItemTypes();
-			this.enabledItemTypes = itemTypes;
+			itemTypes = SocketableConfig.parseItemTypes();
+			SocketableConfig.enabledItemTypes = itemTypes;
 		}
 		String result = null;
 		for(Map.Entry<String, SocketableType> entry : itemTypes.entrySet()) {
@@ -92,17 +58,17 @@ public class SocketableConfig {
 			}
 		}
 		//Absence of a key means it has not been parsed, an empty value means there is no match
-		this.cachedItemResults.put(stack.getItem(), Optional.ofNullable(result));
+		SocketableConfig.cachedItemResults.put(stack.getItem(), Optional.ofNullable(result));
 		return result;
 	}
 	
-	public boolean canSocket(ItemStack stack) {
-		return this.getSocketableType(stack) != null;
+	public static boolean canSocket(ItemStack stack) {
+		return SocketableConfig.getSocketableType(stack) != null;
 	}
 	
-	private Map<String, SocketableType> parseItemTypes() {
+	private static Map<String, SocketableType> parseItemTypes() {
 		Map<String, SocketableType> map = new LinkedHashMap<>();
-		for(String s : this.itemTypesConfig) {
+		for(String s : SocketedConfig.itemTypeDefinitions()) {
 			String[] split = s.trim().split(";", 3);
 			if(split.length == 1) {
 				SocketableType type = SocketableConfig.defaultItemTypes.get(split[0]);
@@ -126,13 +92,13 @@ public class SocketableConfig {
 				}
 			}
 		}
-		if(ForgeConfig.SOCKETABLES.allowForcedItemTypes) map.putAll(SocketableConfig.forcedItemTypes);
+		if(SocketedConfig.allowForcedItemTypes()) map.putAll(SocketableConfig.forcedItemTypes);
 		return map;
 	}
 	
-	protected void reset() {
-		this.enabledItemTypes = null;
-		this.cachedItemResults.clear();
+	static void reset() {
+		SocketableConfig.enabledItemTypes = null;
+		SocketableConfig.cachedItemResults.clear();
 	}
 
 	//TODO: Changed from ItemStack to Item to allow for caching easier, theoretically ItemStack data shouldn't make a difference from an Item for socketable, change in future if really required

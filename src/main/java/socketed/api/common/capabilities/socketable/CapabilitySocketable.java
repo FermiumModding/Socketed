@@ -3,7 +3,7 @@ package socketed.api.common.capabilities.socketable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
-import socketed.common.config.ForgeConfig;
+import socketed.common.config.SocketedConfig;
 import socketed.common.config.JsonConfig;
 import socketed.api.socket.GenericSocket;
 import socketed.api.socket.gem.GemCombinationInstance;
@@ -74,15 +74,15 @@ public class CapabilitySocketable implements ICapabilitySocketable {
 	
 	@Override
 	public void addSocket(GenericSocket socket) {
-		if(socket != null && this.sockets.size() < ForgeConfig.COMMON.maxSockets) {
-			if(ForgeConfig.COMMON.enchantmentLock && this.itemStack.isItemEnchanted()) return;
+		if(socket != null && this.sockets.size() < SocketedConfig.maxSockets()) {
+			if(SocketedConfig.enchantmentLock() && this.itemStack.isItemEnchanted()) return;
 			this.sockets.add(socket);
 			this.refreshCombinations();
 		}
 	}
 	
 	private void addSocketNoRefresh(GenericSocket socket) {
-		if(socket != null && this.sockets.size() < ForgeConfig.COMMON.maxSockets) {
+		if(socket != null && this.sockets.size() < SocketedConfig.maxSockets()) {
 			this.sockets.add(socket);
 		}
 	}
@@ -90,7 +90,7 @@ public class CapabilitySocketable implements ICapabilitySocketable {
 	@Override
 	public void addSocketFromNBT(String socketType, NBTTagCompound tags) {
 		if(socketType == null || socketType.isEmpty() || tags == null) return;
-		if(ForgeConfig.COMMON.enchantmentLock && this.itemStack.isItemEnchanted()) return;
+		if(SocketedConfig.enchantmentLock() && this.itemStack.isItemEnchanted()) return;
 		
 		Function<NBTTagCompound, ? extends GenericSocket> fromNBTFunction = JsonConfig.socketNBTDeserializerMap.get(socketType);
 		//If an addon that added a socket was removed, remove the socket

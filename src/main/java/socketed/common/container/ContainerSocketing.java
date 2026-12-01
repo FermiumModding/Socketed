@@ -9,7 +9,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
 import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
-import socketed.common.config.ForgeConfig;
+import socketed.common.config.SocketedConfig;
 import socketed.common.init.ModBlocks;
 import socketed.api.socket.GenericSocket;
 import socketed.api.socket.gem.GemInstance;
@@ -29,7 +29,7 @@ public class ContainerSocketing extends Container {
     public ContainerSocketing(InventoryPlayer playerInventory, World world, BlockPos pos) {
         this.world = world;
         this.pos = pos;
-        this.socketingInventory = new InventoryBasic("Socketing", false, 1 + ForgeConfig.COMMON.maxSockets) {
+        this.socketingInventory = new InventoryBasic("Socketing", false, 1 + SocketedConfig.maxSockets()) {
             public int getInventoryStackLimit() {
                 return 1;
             }
@@ -39,7 +39,7 @@ public class ContainerSocketing extends Container {
         this.addSlotToContainer(new SlotSocketable(this.socketingInventory, 0, xCent, yCent));
 
         //Gem slots
-        for(int i = 0; i < ForgeConfig.COMMON.maxSockets; i++) {
+        for(int i = 0; i < SocketedConfig.maxSockets(); i++) {
             this.addSlotToContainer(new SlotGem(this.socketingInventory, 1 + i, Integer.MAX_VALUE, Integer.MAX_VALUE));
         }
 
@@ -84,8 +84,8 @@ public class ContainerSocketing extends Container {
         }
     }
 
-    private final int indexPlayerSlotsStart = 1 + ForgeConfig.COMMON.maxSockets;
-    private final int indexPlayerSlotsEnd = 1 + ForgeConfig.COMMON.maxSockets + 36;
+    private final int indexPlayerSlotsStart = 1 + SocketedConfig.maxSockets();
+    private final int indexPlayerSlotsEnd = 1 + SocketedConfig.maxSockets() + 36;
     
     /**
      * Player shift clicks (quick move) on a slot fromIndex. this function tries to move the stack in that slot to the correct container slot or back
@@ -152,10 +152,10 @@ public class ContainerSocketing extends Container {
     @Nonnull
     public ItemStack slotClick(int slotId, int dragType, @Nonnull ClickType clickType, @Nonnull EntityPlayer player) {
         if(isGemSlot(slotId) && !this.inventorySlots.get(slotId).getStack().isEmpty()) {
-            if(!ForgeConfig.COMMON.gemsAreRemovable) {
+            if(!SocketedConfig.gemsAreRemovable()) {
                 return ItemStack.EMPTY;
             }
-            else if(ForgeConfig.COMMON.destroyGemsOnRemoval && clickType != ClickType.CLONE) {
+            else if(SocketedConfig.destroyGemsOnRemoval() && clickType != ClickType.CLONE) {
                 if(this.inventorySlots.get(slotId).canTakeStack(player)) this.putStackInSlot(slotId, ItemStack.EMPTY);
                 return ItemStack.EMPTY;
             }
@@ -169,7 +169,7 @@ public class ContainerSocketing extends Container {
     }
 
     private static boolean isGemSlot(int slotId) {
-        return slotId > 0 && slotId <= ForgeConfig.COMMON.maxSockets;
+        return slotId > 0 && slotId <= SocketedConfig.maxSockets();
     }
 
     public class SlotSocketable extends Slot {
@@ -205,7 +205,7 @@ public class ContainerSocketing extends Container {
                     inventorySlots.get(socketIndex+1).yPos = y;
                 }
                 //Remove all the other sockets if we swapped from one item to another
-                for(int socketIndex = socketCount; socketIndex < ForgeConfig.COMMON.maxSockets; socketIndex++){
+                for(int socketIndex = socketCount; socketIndex < SocketedConfig.maxSockets(); socketIndex++){
                     this.inventory.setInventorySlotContents(socketIndex + 1, ItemStack.EMPTY);
                     inventorySlots.get(socketIndex+1).xPos = Integer.MAX_VALUE;
                     inventorySlots.get(socketIndex+1).yPos = Integer.MAX_VALUE;
@@ -217,7 +217,7 @@ public class ContainerSocketing extends Container {
                 }
             } else {
                 //New stack is empty, remove socket slots
-                for(int socketIndex = 0; socketIndex < ForgeConfig.COMMON.maxSockets; socketIndex++){
+                for(int socketIndex = 0; socketIndex < SocketedConfig.maxSockets(); socketIndex++){
                     this.inventory.setInventorySlotContents(socketIndex + 1, ItemStack.EMPTY);
                     inventorySlots.get(socketIndex+1).xPos = Integer.MAX_VALUE;
                     inventorySlots.get(socketIndex+1).yPos = Integer.MAX_VALUE;

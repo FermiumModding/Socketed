@@ -22,7 +22,7 @@ import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
 import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
-import socketed.common.config.ForgeConfig;
+import socketed.common.config.SocketedConfig;
 import socketed.common.socket.gem.effect.AttributeGemEffect;
 
 import java.util.List;
@@ -114,7 +114,7 @@ public abstract class ItemStackMixin {
             cancellable = true
     )
     private void socketed_vanillaItemStack_isItemEnchantable(CallbackInfoReturnable<Boolean> cir) {
-        if(ForgeConfig.COMMON.enchantmentLock) {
+        if(SocketedConfig.enchantmentLock()) {
             if(((ItemStack)(Object)this).getMaxStackSize() == 1) {
                 ICapabilitySocketable cap = ((ItemStack)(Object)this).getCapability(CapabilitySocketableHandler.CAP_SOCKETABLE, null);
                 if(cap != null && cap.getSocketCount() > 0) {

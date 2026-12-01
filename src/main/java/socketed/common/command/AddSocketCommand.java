@@ -19,7 +19,7 @@ import socketed.api.common.capabilities.socketable.CapabilitySocketableHandler;
 import socketed.api.common.capabilities.socketable.ICapabilitySocketable;
 import socketed.api.socket.GenericSocket;
 import socketed.api.socket.TieredSocket;
-import socketed.common.config.ForgeConfig;
+import socketed.common.config.SocketedConfig;
 import socketed.common.config.JsonEditorStorage;
 
 import javax.annotation.Nonnull;
@@ -51,7 +51,7 @@ public class AddSocketCommand extends CommandBase {
             player.sendMessage(new TextComponentString("The Socketed editor can only be used in singleplayer").setStyle(new Style().setColor(TextFormatting.YELLOW)));
             return;
         }
-        if(ForgeConfig.COMMON.onlyUseDefaults) {
+        if(SocketedConfig.onlyUseDefaults()) {
             player.sendMessage(new TextComponentString("Only Use Default Effects is enabled in the Socketed config, disable it to use the editor").setStyle(new Style().setColor(TextFormatting.YELLOW)));
             return;
         }
@@ -89,7 +89,7 @@ public class AddSocketCommand extends CommandBase {
                     else if(argString[1].equals("tiered")) {
                         int tier = 0;
                         try {
-                            tier = MathHelper.clamp(Integer.parseInt(argString[2]), 0, ForgeConfig.COMMON.maxSocketTier);
+                            tier = MathHelper.clamp(Integer.parseInt(argString[2]), 0, SocketedConfig.maxSocketTier());
                         }
                         catch(Exception ignored) {}
                         cap.addSocket(new TieredSocket(tier));
@@ -124,7 +124,7 @@ public class AddSocketCommand extends CommandBase {
                     else if(argString[2].equals("tiered")) {
                         int tier = 0;
                         try {
-                            tier = MathHelper.clamp(Integer.parseInt(argString[3]), 0, ForgeConfig.COMMON.maxSocketTier);
+                            tier = MathHelper.clamp(Integer.parseInt(argString[3]), 0, SocketedConfig.maxSocketTier());
                         }
                         catch(Exception ignored) {}
                         cap.replaceSocketAt(new TieredSocket(tier), index);
@@ -204,7 +204,7 @@ public class AddSocketCommand extends CommandBase {
                 completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, Arrays.asList("tiered", "generic")));
             } else if(args.length == 3) {
                 if(!args[1].equals("tiered")) return completions;
-                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, IntStream.rangeClosed(0, ForgeConfig.COMMON.maxSocketTier).boxed().collect(Collectors.toList())));
+                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, IntStream.rangeClosed(0, SocketedConfig.maxSocketTier()).boxed().collect(Collectors.toList())));
             }
         } else {
             if (args.length == 2) {
@@ -215,7 +215,7 @@ public class AddSocketCommand extends CommandBase {
             } else if(args.length == 4) {
                 if(!args[0].equals("replace")) return completions;
                 if(!args[2].equals("tiered")) return completions;
-                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, IntStream.rangeClosed(0, ForgeConfig.COMMON.maxSocketTier).boxed().collect(Collectors.toList())));
+                completions.addAll(CommandBase.getListOfStringsMatchingLastWord(args, IntStream.rangeClosed(0, SocketedConfig.maxSocketTier()).boxed().collect(Collectors.toList())));
             }
         }
         return completions;

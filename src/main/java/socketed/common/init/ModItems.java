@@ -4,7 +4,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
 import net.minecraftforge.registries.IForgeRegistry;
 import socketed.Socketed;
-import socketed.common.config.ForgeConfig;
+import socketed.common.config.SocketedConfig;
 import socketed.common.item.ItemSocketGeneric;
 import socketed.common.item.ItemSocketTier;
 
@@ -19,9 +19,9 @@ public class ModItems {
     public static final List<ItemSocketGeneric> socketItems = new ArrayList<>();
 
     static {
-        if(ForgeConfig.ADD_SOCKETS.registerSocketItems) {
+        if(SocketedConfig.registerSocketItems()) {
             socketItems.add(new ItemSocketGeneric("socket_generic"));
-            for(int i = 0; i <= ForgeConfig.COMMON.maxSocketTier; i++) {
+            for(int i = 0; i <= SocketedConfig.maxSocketTier(); i++) {
                 socketItems.add(new ItemSocketTier("socket_tier_" + i, i));
             }
         }

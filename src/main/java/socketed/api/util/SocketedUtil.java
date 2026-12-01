@@ -1,5 +1,6 @@
 package socketed.api.util;
 
+import socketed.common.config.SocketedConfig;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.IBlockState;
 import net.minecraft.entity.EntityLivingBase;
@@ -91,7 +92,7 @@ public abstract class SocketedUtil {
         Socketed.LOGGER.log(Level.INFO, "Registering Forced Socketable Item Type: " + name);
         SocketableConfig.forcedItemTypes.put(name, new SocketableConfig.SocketableType(canSocket));
         AddSocketsConfig.forcedItemTypeRolls.put(name, rolls);
-        ForgeConfig.reset();
+        SocketedConfig.reset();
     }
     
     /**
@@ -101,7 +102,7 @@ public abstract class SocketedUtil {
         Socketed.LOGGER.log(Level.INFO, "Registering Forced Socketable Item Type: " + name);
         SocketableConfig.forcedItemTypes.put(name, new SocketableConfig.SocketableType(regex));
         AddSocketsConfig.forcedItemTypeRolls.put(name, rolls);
-        ForgeConfig.reset();
+        SocketedConfig.reset();
     }
     
     public static void registerDefaultGemType(String name, GemType gemType) {
@@ -150,7 +151,7 @@ public abstract class SocketedUtil {
     }
     
     public static int getMaxSocketTier() {
-        return ForgeConfig.COMMON.maxSocketTier;
+        return SocketedConfig.maxSocketTier();
     }
     
     /**
@@ -188,7 +189,7 @@ public abstract class SocketedUtil {
     
     public static boolean canStackHaveSockets(ItemStack stack) {
         if(SocketedUtil.hasCompletedLoading(true)) {
-            return ForgeConfig.SOCKETABLES.canSocket(stack);
+            return SocketableConfig.canSocket(stack);
         }
         return false;
     }
