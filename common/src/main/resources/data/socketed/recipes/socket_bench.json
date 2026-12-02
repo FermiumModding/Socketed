@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IDI",
+    "SSS",
+    "L L"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "D": { "item": "minecraft:diamond" },
+    "S": { "tag": "minecraft:stone_crafting_materials" },
+    "L": { "tag": "minecraft:logs" }
+  },
+  "result": { "item": "socketed:socket_bench" }
+}

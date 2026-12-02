@@ -1,0 +1,40 @@
+{
+    "schemaVersion": 1,
+    "id": "${mod_id}",
+    "version": "${version}",
+    "name": "${mod_name}",
+    "description": "${description}",
+    "authors": [
+        "fonnymunkey",
+        "nischhelm"
+    ],
+    "contact": {
+        "sources": "https://github.com/FermiumModding/Socketed",
+        "issues": "https://github.com/FermiumModding/Socketed/issues"
+    },
+    "license": "${license}",
+    "icon": "logo.png",
+    "environment": "*",
+    "entrypoints": {
+        "main": [
+            "socketed.fabric.SocketedFabric"
+        ],
+        "client": [
+            "socketed.fabric.client.SocketedFabricClient"
+        ],
+        "modmenu": [
+            "socketed.fabric.compat.ModMenuPlugin"
+        ]
+    },
+    "mixins": [
+        "${mod_id}.mixins.json",
+        "${mod_id}.fabric.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=${fabric_loader_version}",
+        "fabric-api": "*",
+        "minecraft": "${minecraft_version}",
+        "java": ">=${java_version}",
+        "cloth-config": ">=${cloth_version}"
+    }
+}
