@@ -59,7 +59,7 @@ public abstract class LivingEntityMixin {
             cancellable = true
     )
     private void socketed_fabricLivingEntity_die(DamageSource source, CallbackInfo ci) {
-        //Players are handled by their own override, as it calls this after its own handling
+        //ServerPlayer overrides die without calling super and is handled by ServerPlayerMixin
         if((Object)this instanceof Player) return;
         if(FabricDamageHooks.onDeath((LivingEntity)(Object)this, source)) ci.cancel();
     }

@@ -15,7 +15,7 @@ import socketed.common.SocketedHooks;
 import socketed.fabric.event.FabricDamageHooks;
 
 /**
- * Player overrides actuallyHurt and die without calling the LivingEntity implementations first
+ * Player overrides actuallyHurt without calling the LivingEntity implementation, death is handled by ServerPlayerMixin
  */
 @Mixin(Player.class)
 public abstract class PlayerMixin {
@@ -34,15 +34,6 @@ public abstract class PlayerMixin {
     )
     private float socketed_fabricPlayer_actuallyHurtDamage(float damage, DamageSource source, float amount) {
         return FabricDamageHooks.onDamaged((LivingEntity)(Object)this, source, damage);
-    }
-
-    @Inject(
-            method = "die",
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private void socketed_fabricPlayer_die(DamageSource source, CallbackInfo ci) {
-        if(FabricDamageHooks.onDeath((LivingEntity)(Object)this, source)) ci.cancel();
     }
 
     @Inject(
