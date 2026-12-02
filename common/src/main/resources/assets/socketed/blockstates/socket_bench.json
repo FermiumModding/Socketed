@@ -1,8 +1,8 @@
 {
   "variants": {
-    "facing=north": { "model": "socketed:socket_bench" },
-    "facing=south": { "model": "socketed:socket_bench", "y": 180 },
-    "facing=west":  { "model": "socketed:socket_bench", "y": 270 },
-    "facing=east":  { "model": "socketed:socket_bench", "y": 90 }
+    "facing=north": { "model": "socketed:block/socket_bench" },
+    "facing=south": { "model": "socketed:block/socket_bench", "y": 180 },
+    "facing=west":  { "model": "socketed:block/socket_bench", "y": 270 },
+    "facing=east":  { "model": "socketed:block/socket_bench", "y": 90 }
   }
 }
