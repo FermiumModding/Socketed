@@ -13,6 +13,7 @@ import socketed.api.util.ItemMatcherType;
 import socketed.api.util.SocketedUtil;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -28,6 +29,9 @@ public abstract class GenericGemEffect {
     @SerializedName("Equipment Slot Type")
     protected final ISlotType slotType;
     
+    @SerializedName("Slot Tooltip Key")
+    private String slotTooltipKey;
+
     @SerializedName("Socketable Items")
     @ItemMatcherList
     private List<String> socketableItems;
@@ -41,6 +45,18 @@ public abstract class GenericGemEffect {
     @Nonnull
     public ISlotType getSlotType() {
         return this.slotType;
+    }
+
+    /**
+     * @return the tooltip key replacing both the slot type and Socketable Items tooltips, null if not overridden, empty to hide them
+     */
+    @Nullable
+    public String getSlotTooltipKey() {
+        return this.slotTooltipKey;
+    }
+
+    public void setSlotTooltipKey(@Nullable String slotTooltipKey) {
+        this.slotTooltipKey = slotTooltipKey;
     }
 
     @Nonnull
@@ -99,6 +115,7 @@ public abstract class GenericGemEffect {
      */
     public final GenericGemEffect createInstance() {
         GenericGemEffect instance = this.instantiate();
+        instance.slotTooltipKey = this.slotTooltipKey;
         instance.socketableItems = this.socketableItems;
         instance.socketableMatchers = this.socketableMatchers;
         return instance;
@@ -121,6 +138,7 @@ public abstract class GenericGemEffect {
      * @return false if any required value is invalid, which should result in discarding this effect
      *
      * SlotType: Required
+     * SlotTooltipKey: Optional, default uses the slot type and Socketable Items tooltips
      * SocketableItems: Optional, default empty (unrestricted), entries as MATCHER;values or a plain item id
      */
     public boolean validate() {

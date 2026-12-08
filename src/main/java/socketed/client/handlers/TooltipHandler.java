@@ -138,8 +138,22 @@ public class TooltipHandler {
         for(GenericGemEffect effect : gemType.getEffects()) {
             ITextComponent effectTooltip = effect.getTooltip(false);
             if(!isValid(effectTooltip)) continue;
-            if(effect.hasSocketableItems()) tooltips.add(indent(2, colored(gemType.getColor(), ISlotType.getSlotTooltip(effect.getSlotType()), new TextComponentString(" "), translation("socketed.tooltip.socketableitems"), new TextComponentString(" "), effectTooltip)));
-            else tooltips.add(indent(2, colored(gemType.getColor(), ISlotType.getSlotTooltip(effect.getSlotType()), new TextComponentString(" "), effectTooltip)));
+            List<ITextComponent> prefixes = new ArrayList<>();
+            String slotTooltipKey = effect.getSlotTooltipKey();
+            if(slotTooltipKey != null) {
+                if(!slotTooltipKey.isEmpty()) prefixes.add(translation(slotTooltipKey));
+            }
+            else {
+                prefixes.add(ISlotType.getSlotTooltip(effect.getSlotType()));
+                if(effect.hasSocketableItems()) prefixes.add(translation("socketed.tooltip.socketableitems"));
+            }
+            List<ITextComponent> parts = new ArrayList<>();
+            for(ITextComponent prefix : prefixes) {
+                parts.add(prefix);
+                parts.add(new TextComponentString(" "));
+            }
+            parts.add(effectTooltip);
+            tooltips.add(indent(2, colored(gemType.getColor(), parts.toArray(new ITextComponent[0]))));
         }
         return tooltips;
     }
