@@ -8,6 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.slot.ISlotType;
+import socketed.api.util.ItemMatcherList;
 import socketed.api.util.ItemMatcherType;
 import socketed.api.util.SocketedUtil;
 
@@ -28,6 +29,7 @@ public abstract class GenericGemEffect {
     protected final ISlotType slotType;
     
     @SerializedName("Socketable Items")
+    @ItemMatcherList
     private List<String> socketableItems;
 
     private transient List<Predicate<Item>> socketableMatchers;
