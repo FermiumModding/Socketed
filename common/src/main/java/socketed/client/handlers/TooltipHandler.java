@@ -136,7 +136,9 @@ public class TooltipHandler {
         //Description Per Effect
         for(GenericGemEffect effect : gemType.getEffects()) {
             Component effectTooltip = effect.getTooltip(false);
-            if(isValid(effectTooltip)) tooltips.add(indent(2, colored(gemType.getColor(), ISlotType.getSlotTooltip(effect.getSlotType()), Component.literal(" "), effectTooltip)));
+            if(!isValid(effectTooltip)) continue;
+            if(effect.hasSocketableItems()) tooltips.add(indent(2, colored(gemType.getColor(), ISlotType.getSlotTooltip(effect.getSlotType()), Component.literal(" "), translation("socketed.tooltip.socketableitems"), Component.literal(" "), effectTooltip)));
+            else tooltips.add(indent(2, colored(gemType.getColor(), ISlotType.getSlotTooltip(effect.getSlotType()), Component.literal(" "), effectTooltip)));
         }
         return tooltips;
     }

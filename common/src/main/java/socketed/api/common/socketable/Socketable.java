@@ -222,7 +222,7 @@ public class Socketable implements ISocketable {
 	@Nonnull
 	public List<GenericGemEffect> getAllPossibleEffects() {
 		return this.getAllEffectsRaw().stream()
-				   .filter(v -> SocketedUtil.isStackValidForSlot(this.itemStack, v.getSlotType()))
+				   .filter(v -> v.isValidForStack(this.itemStack))
 				   .collect(Collectors.toList());
 	}
 	
@@ -231,7 +231,7 @@ public class Socketable implements ISocketable {
 	public List<GenericGemEffect> getAllActiveEffects(ISlotType slotType) {
 		List<GenericGemEffect> effects = new ArrayList<>();
 		for(GenericGemEffect effect : this.getAllEffectsRaw()) {
-			if(SocketedUtil.isStackValidForSlot(this.itemStack, effect.getSlotType()) && SocketedUtil.doSlotsMatch(slotType, effect.getSlotType())) {
+			if(effect.isValidForStack(this.itemStack) && SocketedUtil.doSlotsMatch(slotType, effect.getSlotType())) {
 				effects.add(effect);
 			}
 		}

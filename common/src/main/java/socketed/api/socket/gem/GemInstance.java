@@ -29,7 +29,7 @@ public class GemInstance {
         this.gemType = SocketedUtil.getGemTypeFromItemStack(stack);
         if(this.gemType != null) {
             for(GenericGemEffect effect : this.gemType.getEffects()) {
-                this.effects.add(effect.instantiate());
+                this.effects.add(effect.createInstance());
             }
         }
     }
@@ -47,13 +47,13 @@ public class GemInstance {
             //TODO: Handling for if effects are reordered in config/only ranges changed
             if(this.gemType.getEffects().size() == effectsNBT.size()) {
                 for(int i = 0; i < this.gemType.getEffects().size(); i++) {
-                    this.effects.add(this.gemType.getEffects().get(i).instantiate());
+                    this.effects.add(this.gemType.getEffects().get(i).createInstance());
                     this.effects.get(i).readFromNBT((CompoundTag)effectsNBT.get(i));
                 }
             }
             else {
                 for(GenericGemEffect effect : this.gemType.getEffects()) {
-                    this.effects.add(effect.instantiate());
+                    this.effects.add(effect.createInstance());
                 }
             }
         }
@@ -74,7 +74,7 @@ public class GemInstance {
         List<GenericGemEffect> effectsForSlot = new ArrayList<>();
         
         for(GenericGemEffect effect : this.effects) {
-            if(SocketedUtil.isStackValidForSlot(stack, effect.getSlotType())) {
+            if(effect.isValidForStack(stack)) {
                 effectsForSlot.add(effect);
             }
         }

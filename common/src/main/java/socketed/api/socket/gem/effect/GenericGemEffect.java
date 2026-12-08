@@ -2,13 +2,20 @@ package socketed.api.socket.gem.effect;
 
 import com.google.gson.annotations.SerializedName;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import socketed.SocketedCommon;
 import socketed.api.socket.gem.effect.slot.ISlotType;
+import socketed.api.util.ItemMatcherType;
+import socketed.api.util.SocketedUtil;
 
 import javax.annotation.Nonnull;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.function.Predicate;
 
 public abstract class GenericGemEffect {
     
@@ -20,6 +27,11 @@ public abstract class GenericGemEffect {
     @SerializedName("Equipment Slot Type")
     protected final ISlotType slotType;
     
+    @SerializedName("Socketable Items")
+    private List<String> socketableItems;
+
+    private transient List<Predicate<Item>> socketableMatchers;
+
     protected GenericGemEffect(ISlotType slotType) {
         this.slotType = slotType;
     }
@@ -27,6 +39,39 @@ public abstract class GenericGemEffect {
     @Nonnull
     public ISlotType getSlotType() {
         return this.slotType;
+    }
+
+    @Nonnull
+    public List<String> getSocketableItems() {
+        return this.socketableItems == null ? Collections.emptyList() : this.socketableItems;
+    }
+
+    public void setSocketableItems(List<String> socketableItems) {
+        this.socketableItems = socketableItems;
+        this.socketableMatchers = null;
+    }
+
+    public boolean hasSocketableItems() {
+        return this.socketableMatchers != null && !this.socketableMatchers.isEmpty();
+    }
+
+    /**
+     * @return true if the stack matches this effect's Socketable Items, or if it has none
+     */
+    public boolean isSocketableItem(ItemStack stack) {
+        if(stack.isEmpty()) return false;
+        if(!this.hasSocketableItems()) return true;
+        for(Predicate<Item> matcher : this.socketableMatchers) {
+            if(matcher.test(stack.getItem())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * @return true if this effect applies to the given stack, checking both its slot type and Socketable Items
+     */
+    public boolean isValidForStack(ItemStack stack) {
+        return SocketedUtil.isStackValidForSlot(stack, this.slotType) && this.isSocketableItem(stack);
     }
     
     @Nonnull
@@ -47,6 +92,17 @@ public abstract class GenericGemEffect {
     }
 
     /**
+     * Instantiates this effect, carrying over values handled by GenericGemEffect such as Socketable Items
+     * Use this instead of calling instantiate directly
+     */
+    public final GenericGemEffect createInstance() {
+        GenericGemEffect instance = this.instantiate();
+        instance.socketableItems = this.socketableItems;
+        instance.socketableMatchers = this.socketableMatchers;
+        return instance;
+    }
+
+    /**
      * Is called when the stack with this effect is equipped to the players equipment slots
      * Use this to add various temporary changes
      */
@@ -63,10 +119,24 @@ public abstract class GenericGemEffect {
      * @return false if any required value is invalid, which should result in discarding this effect
      *
      * SlotType: Required
+     * SocketableItems: Optional, default empty (unrestricted), entries as MATCHER;values or a plain item id
      */
     public boolean validate() {
         if(this.slotType == null) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, invalid slot type");
-        else return true;
+        else {
+            List<Predicate<Item>> matchers = new ArrayList<>();
+            for(String entry : this.getSocketableItems()) {
+                try {
+                    matchers.add(ItemMatcherType.parseEntry(entry));
+                }
+                catch(IllegalArgumentException e) {
+                    SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect Socketable Item, " + entry + ", " + e.getMessage());
+                }
+            }
+            this.socketableMatchers = matchers;
+            if(!this.getSocketableItems().isEmpty() && matchers.isEmpty()) SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, no valid socketable items");
+            else return true;
+        }
         return false;
     }
     
