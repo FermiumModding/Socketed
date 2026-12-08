@@ -12,6 +12,7 @@ import socketed.api.socket.gem.effect.GenericGemEffect;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -22,6 +23,7 @@ public class GenericSocket {
     private GemInstance gem = null;
     private NBTTagCompound unresolvedGem = null;
     private boolean overridden = false;
+    private boolean inCombination = false;
     private boolean disabled = false;
     private boolean locked = false;
     
@@ -47,6 +49,7 @@ public class GenericSocket {
             else this.unresolvedGem = nbt.getCompoundTag("Gem");
         }
         if(nbt.hasKey("Overridden")) this.overridden = nbt.getBoolean("Overridden");
+        if(nbt.hasKey("InCombination")) this.inCombination = nbt.getBoolean("InCombination");
         if(nbt.hasKey("Disabled")) this.disabled = nbt.getBoolean("Disabled");
         if(nbt.hasKey("Locked")) this.locked = nbt.getBoolean("Locked");
     }
@@ -65,6 +68,18 @@ public class GenericSocket {
      */
     public void setOverridden(boolean overridden) {
         this.overridden = overridden;
+    }
+
+    /**
+     * Sockets part of an active gem combination allow their gem's effects that require a combination
+     * Value will change dependent on combination refresh checks
+     */
+    public boolean isInCombination() {
+        return this.inCombination;
+    }
+
+    public void setInCombination(boolean inCombination) {
+        this.inCombination = inCombination;
     }
     
     /**
@@ -149,11 +164,17 @@ public class GenericSocket {
     /**
      * Gets the current active effects of this socket
      * Will return empty if there is no gem or if the socket is overridden or disabled
+     * Effects requiring a combination are excluded unless the socket is in a combination
      */
     @Nonnull
     public List<GenericGemEffect> getActiveEffects() {
-        if(this.gem != null && !this.isOverridden() && !this.isDisabled()) return this.gem.getGemEffects();
-        return Collections.emptyList();
+        if(this.gem == null || this.isOverridden() || this.isDisabled()) return Collections.emptyList();
+        if(this.isInCombination()) return this.gem.getGemEffects();
+        List<GenericGemEffect> effects = new ArrayList<>();
+        for(GenericGemEffect effect : this.gem.getGemEffects()) {
+            if(!effect.requiresCombination()) effects.add(effect);
+        }
+        return effects;
     }
 
     /**
@@ -166,6 +187,7 @@ public class GenericSocket {
         if(this.gem != null) nbt.setTag("Gem", this.gem.writeToNBT());
         else if(this.unresolvedGem != null) nbt.setTag("Gem", this.unresolvedGem);
         nbt.setBoolean("Overridden", this.overridden);
+        if(this.inCombination) nbt.setBoolean("InCombination", true);
         nbt.setBoolean("Disabled", this.disabled);
         nbt.setBoolean("Locked", this.locked);
         return nbt;

@@ -107,9 +107,11 @@ public abstract class JsonEditorStorage {
             if(!gemFiles.containsKey(gemType) && !JsonConfig.getGemData().containsKey(gemType)) return "Gem type does not exist: " + gemType;
         }
         List<GenericGemEffect> effects = combination.getEffects();
-        if(effects == null || effects.isEmpty()) return "At least one effect is required";
-        for(GenericGemEffect effect : effects) {
-            if(effect == null || !effect.validate()) return "An effect is not valid, see the log for details";
+        if((effects == null || effects.isEmpty()) && combination.getReplacesEffects()) return "At least one effect is required unless Replaces Original Effects is false";
+        if(effects != null) {
+            for(GenericGemEffect effect : effects) {
+                if(effect == null || !effect.validate()) return "An effect is not valid, see the log for details";
+            }
         }
         return null;
     }

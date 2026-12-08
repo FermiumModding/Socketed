@@ -10,6 +10,7 @@ import net.minecraft.util.text.TextFormatting;
 import socketed.SocketedCommon;
 import socketed.api.common.socketable.ISocketable;
 import socketed.api.common.socketable.SocketableHandler;
+import socketed.api.socket.GenericSocket;
 import socketed.api.socket.gem.GemCombinationInstance;
 import socketed.api.socket.gem.GemCombinationType;
 import socketed.api.socket.gem.GemInstance;
@@ -97,7 +98,10 @@ public class TooltipHandler {
 
         //Gems, collecting alike effects per gem type to reduce bloat
         Map<GemType, List<ITextComponent>> mappedTips = new LinkedHashMap<>();
-        for(GemInstance gemInstance : sockets.getAllGems(false)) {
+        for(int i = 0; i < socketCount; i++) {
+            GenericSocket socket = sockets.getSocketAt(i);
+            if(socket == null || socket.getGem() == null || socket.isDisabled() || socket.isOverridden()) continue;
+            GemInstance gemInstance = socket.getGem();
             GemType gemType = gemInstance.getGemType();
             List<ITextComponent> tipsForType = mappedTips.get(gemType);
 
@@ -109,6 +113,7 @@ public class TooltipHandler {
 
             //Description Per Effect
             for(GenericGemEffect effect : gemInstance.getGemEffectsForStack(stack)) {
+                if(effect.requiresCombination() && !socket.isInCombination()) continue;
                 ITextComponent effectTooltip = effect.getTooltip(true);
                 if(isValid(effectTooltip)) tipsForType.add(indent(2, colored(gemType.getColor(), effectTooltip)));
             }
@@ -146,6 +151,7 @@ public class TooltipHandler {
             else {
                 prefixes.add(ISlotType.getSlotTooltip(effect.getSlotType()));
                 if(effect.hasSocketableItems()) prefixes.add(translation("socketed.tooltip.socketableitems"));
+                if(effect.requiresCombination()) prefixes.add(translation("socketed.tooltip.requirescombination"));
             }
             List<ITextComponent> parts = new ArrayList<>();
             for(ITextComponent prefix : prefixes) {

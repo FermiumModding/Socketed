@@ -92,7 +92,7 @@ public class GemCombinationInstance {
     public boolean validate() {
         //Gem Combination Type does not need to be validated as it is a reference to an existing validated Gem Combination Type from Json
         if(this.gemCombinationType == null) return false;
-        return !this.effects.isEmpty();
+        return !this.effects.isEmpty() || this.gemCombinationType.getEffects().isEmpty();
 	}
     
     /**
