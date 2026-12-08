@@ -8,6 +8,7 @@ import socketed.SocketedCommon;
 
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -85,6 +86,17 @@ public enum ItemMatcherType {
 	 * @throws IllegalArgumentException if the values are not valid for this matcher
 	 */
 	public abstract Predicate<Item> createMatcher(String values);
+
+	/**
+	 * @param entry a matcher entry formatted as MATCHER;values, or a plain item id
+	 * @throws IllegalArgumentException if the entry is not valid
+	 */
+	public static Predicate<Item> parseEntry(String entry) {
+		if(entry == null || entry.trim().isEmpty()) throw new IllegalArgumentException("empty entry");
+		String[] split = entry.trim().split(";", 2);
+		if(split.length == 1) return ITEMID.createMatcher(split[0]);
+		return ItemMatcherType.valueOf(split[0].trim().toUpperCase(Locale.ROOT)).createMatcher(split[1]);
+	}
 
 	private static Set<String> splitValues(String values) {
 		Set<String> set = new HashSet<>();

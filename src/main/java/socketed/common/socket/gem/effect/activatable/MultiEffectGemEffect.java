@@ -122,6 +122,10 @@ public class MultiEffectGemEffect extends ActivatableGemEffect {
                         SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effect slot type must be ALL");
                         return false;
                     }
+                    else if(!effect.getSocketableItems().isEmpty()) {
+                        SocketedCommon.LOGGER.warn("Invalid " + this.getTypeName() + " Effect, sub-effect can not have socketable items, set them on the Multi Effect instead");
+                        return false;
+                    }
                 }
                 if("Death Totem Check".equals(this.getActivator().getTypeName()) &&
                    this.effects.stream().anyMatch(effect -> "Undying Totem".equals(effect.getTypeName())) &&

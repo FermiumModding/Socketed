@@ -71,6 +71,7 @@ socketed.tooltip.slottype.feet=(On Feet)
 socketed.tooltip.slottype.hand=(In Hand)
 socketed.tooltip.slottype.mainhand=(In Mainhand)
 socketed.tooltip.slottype.offhand=(In Offhand)
+socketed.tooltip.socketableitems=(On Specific Items)
 
 socketed.tooltip.effect.cancelevent=Cancel Event
 

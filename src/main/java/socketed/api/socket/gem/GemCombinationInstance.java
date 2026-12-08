@@ -25,7 +25,7 @@ public class GemCombinationInstance {
     public GemCombinationInstance(GemCombinationType combination) {
         this.gemCombinationType = combination;
         for(GenericGemEffect effect : this.gemCombinationType.getEffects()) {
-            this.effects.add(effect.instantiate());
+            this.effects.add(effect.createInstance());
         }
     }
     
@@ -41,13 +41,13 @@ public class GemCombinationInstance {
             //TODO: Handling for if effects are reordered in config/only ranges changed
             if(this.gemCombinationType.getEffects().size() == effectsNBT.tagCount()) {
                 for(int i = 0; i < this.gemCombinationType.getEffects().size(); i++) {
-                    this.effects.add(this.gemCombinationType.getEffects().get(i).instantiate());
+                    this.effects.add(this.gemCombinationType.getEffects().get(i).createInstance());
                     this.effects.get(i).readFromNBT((NBTTagCompound)effectsNBT.get(i));
                 }
             }
             else {
                 for(GenericGemEffect effect : this.gemCombinationType.getEffects()) {
-                    this.effects.add(effect.instantiate());
+                    this.effects.add(effect.createInstance());
                 }
             }
         }
@@ -55,7 +55,7 @@ public class GemCombinationInstance {
 
     public boolean hasGemEffectsForStack(ItemStack stack) {
         for(GenericGemEffect effect : this.effects) {
-            if(SocketedUtil.isStackValidForSlot(stack, effect.getSlotType())) {
+            if(effect.isValidForStack(stack)) {
                 return true;
             }
         }
@@ -72,7 +72,7 @@ public class GemCombinationInstance {
         List<GenericGemEffect> effectsForSlot = new ArrayList<>();
         
         for(GenericGemEffect effect : this.effects) {
-            if(SocketedUtil.isStackValidForSlot(stack, effect.getSlotType())) {
+            if(effect.isValidForStack(stack)) {
                 effectsForSlot.add(effect);
             }
         }

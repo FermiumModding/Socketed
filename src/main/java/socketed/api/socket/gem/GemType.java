@@ -95,7 +95,7 @@ public class GemType {
     public boolean hasEffectsForStack(ItemStack stack) {
         if(stack.isEmpty()) return false;
         for(GenericGemEffect effect : this.effects) {
-            if(SocketedUtil.isStackValidForSlot(stack, effect.getSlotType())) {
+            if(effect.isValidForStack(stack)) {
                 return true;
             }
         }
