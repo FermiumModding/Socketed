@@ -8,6 +8,8 @@ import socketed.api.socket.gem.effect.activatable.target.GenericTarget;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 import socketed.api.socket.gem.filter.GenericFilter;
 import socketed.api.socket.gem.util.RandomValueRange;
+import socketed.api.util.ItemMatcherList;
+import socketed.api.util.ItemMatcherType;
 import socketed.common.config.JsonConfig;
 
 import java.lang.reflect.Field;
@@ -26,10 +28,10 @@ import java.util.TreeMap;
  * This allows types registered by addons to be edited without any additional handling
  */
 public class EditorSchema {
-    public enum Kind { TEXT, INTEGER, DECIMAL, RANGE, BOOLEAN, CHOICE, POLYMORPHIC, LIST, OBJECT, RAW }
+    public enum Kind { TEXT, INTEGER, DECIMAL, RANGE, BOOLEAN, CHOICE, MATCHER, POLYMORPHIC, LIST, OBJECT, RAW }
 
     public final Kind kind;
-    //CHOICE
+    //CHOICE, MATCHER
     public final List<String> choices;
     //POLYMORPHIC
     public final String typeField;
@@ -57,6 +59,13 @@ public class EditorSchema {
 
     private static EditorSchema choice(List<String> choices) {
         return new EditorSchema(Kind.CHOICE, choices, null, null, null, null, GuiEditorBase.COLOR_TEXT);
+    }
+
+    private static EditorSchema matcherList() {
+        List<String> matchers = new ArrayList<>();
+        for(ItemMatcherType matcher : ItemMatcherType.values()) matchers.add(matcher.name());
+        EditorSchema element = new EditorSchema(Kind.MATCHER, matchers, null, null, null, null, GuiEditorBase.COLOR_TEXT);
+        return new EditorSchema(Kind.LIST, null, null, null, element, null, GuiEditorBase.COLOR_TEXT);
     }
 
     private static EditorSchema polymorphic(String typeField, Map<String, ? extends Class<?>> types, int highlight) {
@@ -118,7 +127,8 @@ public class EditorSchema {
         for(Field field : clazz.getDeclaredFields()) {
             if(Modifier.isStatic(field.getModifiers()) || Modifier.isTransient(field.getModifiers())) continue;
             SerializedName serializedName = field.getAnnotation(SerializedName.class);
-            fields.put(serializedName != null ? serializedName.value() : field.getName(), of(field.getGenericType()));
+            EditorSchema schema = field.isAnnotationPresent(ItemMatcherList.class) ? matcherList() : of(field.getGenericType());
+            fields.put(serializedName != null ? serializedName.value() : field.getName(), schema);
         }
         return fields;
     }

@@ -236,6 +236,9 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
         else if(!mismatch && schema.kind == EditorSchema.Kind.CHOICE) {
             this.addChoiceCell(slot, schema.choices, label, remove, JsonPrimitive::new);
         }
+        else if(!mismatch && schema.kind == EditorSchema.Kind.MATCHER) {
+            this.addMatcherCell(slot, schema.choices, label, path, remove);
+        }
         else {
             boolean structural = EditorFormModel.isNodeKind(schema) || schema.kind == EditorSchema.Kind.OBJECT;
             this.addTextCellForKind(slot, mismatch || structural ? EditorSchema.Kind.RAW : schema.kind, label, path, remove);
@@ -281,14 +284,53 @@ public class GuiSocketedEditorForm extends GuiEditorBase {
 
     private void addTextCell(String label, String initial, String path, Predicate<String> commit, @Nullable Runnable remove) {
         Cell cell = this.addCell(label, remove != null);
+        this.attachTextField(cell, cell.x + 1, cell.width - 2, initial, path, commit);
+        this.addRemove(cell, remove);
+    }
+
+    private void attachTextField(Cell cell, int x, int width, String initial, String path, Predicate<String> commit) {
         cell.path = path;
         cell.commit = commit;
-        cell.field = this.createTextField(cell.x + 1, 0, cell.width - 2, WIDGET_HEIGHT - 2);
+        cell.field = this.createTextField(x, 0, width, WIDGET_HEIGHT - 2);
         cell.field.setMaxLength(4096);
         String invalid = this.model.getInvalidText(path);
         cell.field.setText(invalid != null ? invalid : initial);
         cell.field.moveCursorToStart();
         if(invalid != null) cell.field.setTextColor(COLOR_INVALID);
+    }
+
+    /**
+     * A matcher dropdown followed by a values field, entries with an unknown matcher fall back to plain text so they are not altered
+     */
+    private void addMatcherCell(Slot slot, List<String> matchers, String label, String path, @Nullable Runnable remove) {
+        JsonElement value = slot.get();
+        String[] split = EditorFormModel.splitMatcher(value == null ? null : value.getAsString(), matchers);
+        if(split == null) {
+            this.addTextCellForKind(slot, EditorSchema.Kind.TEXT, label, path, remove);
+            return;
+        }
+        String matcher = split[0];
+        Cell cell = this.addCell(label, remove != null);
+        int buttonWidth = 0;
+        for(String option : matchers) buttonWidth = Math.max(buttonWidth, this.textWidth(option + "  v") + 10);
+        buttonWidth = Math.min(buttonWidth, cell.width / 2);
+        this.attachTextField(cell, cell.x + buttonWidth + 3, cell.width - buttonWidth - 4, split[1], path, text -> EditorFormModel.commitMatcher(slot, matcher, text));
+        cell.button = new FlatButton(cell.x, 0, buttonWidth, WIDGET_HEIGHT, matcher + "  v", null) {
+            @Override
+            public boolean click(int mouseX, int mouseY) {
+                if(!this.isInside(mouseX, mouseY)) return false;
+                playClickSound();
+                openDropdown(this.x, this.y, this.width, this.height, matchers, matcher, option -> COLOR_TEXT, selected -> {
+                    if(selected.equals(matcher)) return;
+                    String text = cell.field.getText();
+                    boolean valid = EditorFormModel.commitMatcher(slot, selected, text);
+                    GuiSocketedEditorForm.this.model.setInvalidText(path, valid ? null : text);
+                    markDirty();
+                    buildDetail();
+                });
+                return true;
+            }
+        };
         this.addRemove(cell, remove);
     }
 

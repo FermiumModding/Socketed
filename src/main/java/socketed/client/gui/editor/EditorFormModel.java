@@ -17,8 +17,11 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 /**
  * State and edit operations of the editor form, independent of any gui widgets
@@ -454,6 +457,37 @@ public class EditorFormModel {
             }
         }
         catch(Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * Splits a matcher entry into its matcher and values, a plain entry is an item id
+     * @return null if the entry has a matcher prefix that is not one of the given matchers
+     */
+    @Nullable
+    public static String[] splitMatcher(@Nullable String entry, List<String> matchers) {
+        if(entry == null) return new String[]{matchers.get(0), ""};
+        int separator = entry.indexOf(';');
+        if(separator < 0) return new String[]{matchers.get(0), entry.trim()};
+        String matcher = entry.substring(0, separator).trim().toUpperCase(Locale.ROOT);
+        return matchers.contains(matcher) ? new String[]{matcher, entry.substring(separator + 1).trim()} : null;
+    }
+
+    /**
+     * Sets the entry as MATCHER;values, even if invalid so that the selected matcher is kept
+     * @return false if the values are empty or not valid for the matcher
+     */
+    public static boolean commitMatcher(Slot slot, String matcher, String values) {
+        String trimmed = values.trim();
+        slot.set(new JsonPrimitive(matcher + ";" + trimmed));
+        if(trimmed.isEmpty()) return false;
+        if(!"REGEX".equals(matcher)) return true;
+        try {
+            Pattern.compile(trimmed);
+            return true;
+        }
+        catch(PatternSyntaxException e) {
             return false;
         }
     }
