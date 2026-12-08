@@ -36,6 +36,9 @@ public abstract class GenericGemEffect {
     @ItemMatcherList
     private List<String> socketableItems;
 
+    @SerializedName("Requires Combination")
+    private Boolean requiresCombination;
+
     private transient List<Predicate<Item>> socketableMatchers;
 
     protected GenericGemEffect(ISlotType slotType) {
@@ -48,7 +51,7 @@ public abstract class GenericGemEffect {
     }
 
     /**
-     * @return the tooltip key replacing both the slot type and Socketable Items tooltips, null if not overridden, empty to hide them
+     * @return the tooltip key replacing the slot type, Socketable Items and Requires Combination tooltips, null if not overridden, empty to hide them
      */
     @Nullable
     public String getSlotTooltipKey() {
@@ -57,6 +60,17 @@ public abstract class GenericGemEffect {
 
     public void setSlotTooltipKey(@Nullable String slotTooltipKey) {
         this.slotTooltipKey = slotTooltipKey;
+    }
+
+    /**
+     * @return true if this effect is only active while its socket is part of an active gem combination
+     */
+    public boolean requiresCombination() {
+        return this.requiresCombination != null && this.requiresCombination;
+    }
+
+    public void setRequiresCombination(boolean requiresCombination) {
+        this.requiresCombination = requiresCombination;
     }
 
     @Nonnull
@@ -116,6 +130,7 @@ public abstract class GenericGemEffect {
     public final GenericGemEffect createInstance() {
         GenericGemEffect instance = this.instantiate();
         instance.slotTooltipKey = this.slotTooltipKey;
+        instance.requiresCombination = this.requiresCombination;
         instance.socketableItems = this.socketableItems;
         instance.socketableMatchers = this.socketableMatchers;
         return instance;
@@ -138,7 +153,8 @@ public abstract class GenericGemEffect {
      * @return false if any required value is invalid, which should result in discarding this effect
      *
      * SlotType: Required
-     * SlotTooltipKey: Optional, default uses the slot type and Socketable Items tooltips
+     * SlotTooltipKey: Optional, default uses the slot type, Socketable Items and Requires Combination tooltips
+     * RequiresCombination: Optional, default false, ignored on gem combination effects
      * SocketableItems: Optional, default empty (unrestricted), entries as MATCHER;values or a plain item id
      */
     public boolean validate() {

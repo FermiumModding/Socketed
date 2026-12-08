@@ -276,12 +276,14 @@ public class Socketable implements ISocketable {
 		this.gemCombinations.clear();
 		for(GenericSocket socket : this.sockets) {
 			socket.setOverridden(false);
+			socket.setInCombination(false);
 		}
 		
 		//Don't bother checking combinations if there are no gems to check
 		if(gemCount == 0) return;
 		
 		List<Integer> socketsToDisable = new ArrayList<>();
+		List<Integer> socketsInCombination = new ArrayList<>();
 		for(GemCombinationType gemCombination : JsonConfig.getSortedGemCombinationData()) {
 			//Don't bother continuing to check combinations if theres not enough gems left to make another combination
 			if(gemCount <= 1) break;
@@ -298,7 +300,8 @@ public class Socketable implements ISocketable {
 				}
 				if(instance == null) instance = new GemCombinationInstance(gemCombination);
 				if(!instance.validate()) continue;
-				if(!instance.hasGemEffectsForStack(itemStack)) continue;
+				//Combinations without effects only enable effects of their gems that require a combination
+				if(!instance.getGemEffects().isEmpty() && !instance.hasGemEffectsForStack(itemStack)) continue;
 				this.gemCombinations.add(instance);
 				
 				//Remove gems that belong to a combination already and optionally disable sockets belonging to them
@@ -307,6 +310,7 @@ public class Socketable implements ISocketable {
 					for(int i = 0; i < gemCombination.getGemTypes().size(); i++) {
 						//Wrap index, wont ever wrap anyways if wrap isnt enabled
 						int socketIndex = (i + matchIndex) % currentGemTypes.size();
+						socketsInCombination.add(socketIndex);
 						//Disable socket if effect matches
 						if(gemCombination.getReplacesEffects()) socketsToDisable.add(socketIndex);
 						//Remove gem for following combination checks
@@ -319,6 +323,7 @@ public class Socketable implements ISocketable {
 					//Non strict order, just remove first instance found of each matched type
 					for(String gemToRemove : gemCombination.getGemTypes()) {
 						int socketIndex = currentGemTypes.indexOf(gemToRemove);
+						socketsInCombination.add(socketIndex);
 						//Disable socket if effect matches
 						if(gemCombination.getReplacesEffects()) socketsToDisable.add(socketIndex);
 						//Remove gem for following combination checks
@@ -333,6 +338,10 @@ public class Socketable implements ISocketable {
 		for(int socketIndex : socketsToDisable) {
 			GenericSocket socket = this.getSocketAt(socketIndex);
 			if(socket != null) socket.setOverridden(true);
+		}
+		for(int socketIndex : socketsInCombination) {
+			GenericSocket socket = this.getSocketAt(socketIndex);
+			if(socket != null) socket.setInCombination(true);
 		}
 	}
 

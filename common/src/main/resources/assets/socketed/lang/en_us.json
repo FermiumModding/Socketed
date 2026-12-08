@@ -62,6 +62,7 @@
   "socketed.tooltip.slottype.mainhand": "(In Mainhand)",
   "socketed.tooltip.slottype.offhand": "(In Offhand)",
   "socketed.tooltip.socketableitems": "(On Specific Items)",
+  "socketed.tooltip.requirescombination": "(In Combination)",
   "socketed.tooltip.effect.cancelevent": "Cancel Event",
   "socketed.modifier.plus.plus.0": "+%s to +%s %s",
   "socketed.modifier.take.plus.0": "-%s to +%s %s",

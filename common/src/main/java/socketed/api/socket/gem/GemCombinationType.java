@@ -85,7 +85,7 @@ public class GemCombinationType {
     }
 
     public boolean getReplacesEffects() {
-        return this.replacesOriginalEffects;
+        return this.replacesOriginalEffects == null || this.replacesOriginalEffects;
     }
 
     @Nonnull
@@ -134,7 +134,7 @@ public class GemCombinationType {
      * AllowsWrapping: Optional, default true
      * ReplacesOriginalEffects: Optional, default true
      * GemTypes: Required
-     * Effects: Required
+     * Effects: Required, unless ReplacesOriginalEffects is false, which allows combinations that only enable gem effects requiring a combination
      */
     public boolean validate() {
         if(this.color == null) this.color = ChatFormatting.GRAY;
@@ -142,6 +142,7 @@ public class GemCombinationType {
         if(this.isStrictSocketCount == null) this.isStrictSocketCount = false;
         if(this.allowsWrapping == null) this.allowsWrapping = true;
         if(this.replacesOriginalEffects == null) this.replacesOriginalEffects = true;
+        if(this.effects == null && !this.replacesOriginalEffects) this.effects = new ArrayList<>();
         
         if(this.name == null || this.name.isEmpty()) SocketedCommon.LOGGER.warn("Invalid Gem Combination Type, name null or empty");
         else if(this.displayName == null || this.displayName.isEmpty()) SocketedCommon.LOGGER.warn("Invalid Gem Combination Type, " + this.name + ", display name null or empty");
@@ -165,7 +166,8 @@ public class GemCombinationType {
             
             if(totalGemsSize == 0) SocketedCommon.LOGGER.warn("Invalid Gem Combination Type, " + this.name + ", no Gem Types provided");
             else if(validGemsSize != totalGemsSize) SocketedCommon.LOGGER.warn("Invalid Gem Combination Type, " + this.name + ", not all Gem Types valid");
-            else if(validEffectsSize == 0) SocketedCommon.LOGGER.warn("Invalid Gem Combination Type, " + this.name + ", no valid effects");
+            else if(validEffectsSize == 0 && this.replacesOriginalEffects) SocketedCommon.LOGGER.warn("Invalid Gem Combination Type, " + this.name + ", no valid effects, combinations without effects must not replace original effects");
+            else if(validEffectsSize == 0 && totalEffectsSize > 0) SocketedCommon.LOGGER.warn("Invalid Gem Combination Type, " + this.name + ", no valid effects");
             else {
                 SocketedCommon.LOGGER.info("Gem Combination Type Validating, Name: " + this.name +
                                              ", Display Name: " + this.displayName +
