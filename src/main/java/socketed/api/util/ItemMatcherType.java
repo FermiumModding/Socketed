@@ -58,7 +58,7 @@ public enum ItemMatcherType {
 					classes.add(Class.forName(className, false, ItemMatcherType.class.getClassLoader()));
 				}
 				catch(ClassNotFoundException | LinkageError e) {
-					SocketedCommon.LOGGER.log(Level.WARN, "Could not find class for Socketable Item Type: " + className);
+					SocketedCommon.LOGGER.log(Level.WARN, "Could not find class for Item Matcher: " + className);
 				}
 			}
 			if(classes.isEmpty()) throw new IllegalArgumentException("no valid classes found");

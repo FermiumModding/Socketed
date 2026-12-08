@@ -18,6 +18,7 @@ import socketed.common.socket.gem.effect.activatable.target.OtherTarget;
 import socketed.common.socket.gem.effect.activatable.target.SelfAOETarget;
 import socketed.common.socket.gem.effect.activatable.target.SelfTarget;
 import socketed.common.socket.gem.filter.ItemFilter;
+import socketed.common.socket.gem.filter.ItemMatcherFilter;
 import socketed.common.socket.gem.filter.OreFilter;
 
 /**
@@ -34,6 +35,7 @@ public class SocketedBuiltinAddon implements ISocketedAddon {
     public void registerTypes() {
         SocketedUtil.registerFilterType(ItemFilter.TYPE_NAME, ItemFilter.class, SocketedCommon.MODID);
         SocketedUtil.registerFilterType(OreFilter.TYPE_NAME, OreFilter.class, SocketedCommon.MODID);
+        SocketedUtil.registerFilterType(ItemMatcherFilter.TYPE_NAME, ItemMatcherFilter.class, SocketedCommon.MODID);
 
         SocketedUtil.registerEffectType(AttributeGemEffect.TYPE_NAME, AttributeGemEffect.class, SocketedCommon.MODID);
         SocketedUtil.registerEffectType(CancelEventGemEffect.TYPE_NAME, CancelEventGemEffect.class, SocketedCommon.MODID);
