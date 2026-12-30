@@ -1,13 +1,19 @@
 package socketed.common.config;
 
 import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.Comment;
+import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.JsonArray;
+import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.JsonObject;
+import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.annotation.Deserializer;
+import me.shedaniel.cloth.clothconfig.shadowed.blue.endless.jankson.impl.POJODeserializer;
 import me.shedaniel.autoconfig.ConfigData;
 import me.shedaniel.autoconfig.annotation.Config;
 import me.shedaniel.autoconfig.annotation.ConfigEntry;
 import socketed.SocketedCommon;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
 
 @Config(name = SocketedCommon.MODID)
@@ -87,6 +93,11 @@ public class SocketedConfigData implements ConfigData {
         @Comment("If socketable item type definitions added by addon mods should be used")
         @ConfigEntry.Gui.Tooltip
         public boolean allowForcedItemTypes = true;
+
+        @Deserializer
+        public static SocketableItems deserialize(JsonObject json) {
+            return unpackReplacingLists(new SocketableItems(), json);
+        }
     }
 
     public static class AddSockets {
@@ -160,6 +171,31 @@ public class SocketedConfigData implements ConfigData {
         @ConfigEntry.Gui.Tooltip
         @ConfigEntry.Gui.RequiresRestart
         public boolean registerSocketItems = true;
+
+        @Deserializer
+        public static AddSockets deserialize(JsonObject json) {
+            return unpackReplacingLists(new AddSockets(), json);
+        }
+    }
+
+    /**
+     * Jankson adds a list's entries from the file to the ones the field already has instead of replacing them.
+     * With defaults in the field every load put them in front of the file's entries again, so the lists grew on every start,
+     * and removing or changing a default entry in the file did nothing.
+     * Clearing the lists the file has before unpacking makes the file's entries the only ones, lists missing in the file keep their defaults.
+     */
+    private static <T> T unpackReplacingLists(T config, JsonObject json) {
+        for(Field field : config.getClass().getFields()) {
+            if(!List.class.isAssignableFrom(field.getType()) || !(json.get(field.getName()) instanceof JsonArray)) continue;
+            try {
+                ((List<?>)field.get(config)).clear();
+            }
+            catch(IllegalAccessException exception) {
+                SocketedCommon.LOGGER.warn("Socketed config can't clear defaults of list {}", field.getName(), exception);
+            }
+        }
+        POJODeserializer.unpackObject(config, json);
+        return config;
     }
 
     @Override
@@ -176,6 +212,32 @@ public class SocketedConfigData implements ConfigData {
         this.addSockets.maxSocketsOnMobDrop = Math.max(0, this.addSockets.maxSocketsOnMobDrop);
         if(this.addSockets.socketTierWeights == null) this.addSockets.socketTierWeights = new ArrayList<>();
         this.addSockets.socketTierWeights.replaceAll(weight -> weight == null ? 0 : Math.max(0, weight));
+        this.cleanRepeatedEntries();
+    }
+
+    /**
+     * Config files written before lists were loaded correctly have the defaults repeated in front of the actual entries, clean those up
+     */
+    private void cleanRepeatedEntries() {
+        removeDuplicates(this.socketableItems.itemTypesConfig);
+        removeDuplicates(this.addSockets.socketRollsConfig);
+        removeDuplicates(this.addSockets.socketRollChanceByItemId);
+
+        //One weight per tier, any more would all count as the highest tier
+        List<Integer> weights = this.addSockets.socketTierWeights;
+        List<Integer> defaults = new AddSockets().socketTierWeights;
+        int tiers = this.common.maxSocketTier + 1;
+        while(weights.size() > tiers && weights.size() > defaults.size() && weights.subList(0, defaults.size()).equals(defaults)) {
+            weights.subList(0, defaults.size()).clear();
+        }
+        if(weights.size() > tiers) weights.subList(0, weights.size() - tiers).clear();
+    }
+
+    private static void removeDuplicates(List<String> list) {
+        if(list == null) return;
+        List<String> unique = new ArrayList<>(new LinkedHashSet<>(list));
+        list.clear();
+        list.addAll(unique);
     }
 
     private static float clamp01(float value) {
