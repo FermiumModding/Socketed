@@ -230,7 +230,6 @@ public class SocketedConfigData implements ConfigData {
         while(weights.size() > tiers && weights.size() > defaults.size() && weights.subList(0, defaults.size()).equals(defaults)) {
             weights.subList(0, defaults.size()).clear();
         }
-        if(weights.size() > tiers) weights.subList(0, weights.size() - tiers).clear();
     }
 
     private static void removeDuplicates(List<String> list) {
